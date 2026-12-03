@@ -1,0 +1,15 @@
+TestKinetics
+TestDecayHeat
+TestXenon
+TestXenonQuasiStatic
+TestSamarium
+TestFuel
+TestDoppler
+TestRodsScram
+BaseCore
+CoreSteadyState
+CoreNodes
+CoreSamarium
+CoreInletTemperature
+CoreScram
+CoreRolling

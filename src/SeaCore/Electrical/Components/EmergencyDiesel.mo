@@ -1,0 +1,48 @@
+within SeaCore.Electrical.Components;
+model EmergencyDiesel "Emergency diesel generator set: spinning at no load, it connects to the switchboard after the start-up delay"
+  import Modelica.Units.SI;
+  parameter SeaCore.Electrical.Data.Grid dr = SeaCore.Electrical.Data.Grid() "Grid data";
+  parameter SI.Power P_max = 8e6 "Maximum power";
+  parameter SI.Inertia J = 300 "Inertia of engine and alternator (referred to 3600 rpm)";
+  parameter Real statismo(unit="1") = 0.04 "Governor droop";
+  parameter SI.Time T_motore = 3 "Time constant of the engine response";
+  parameter SI.Time ritardo = 10 "Delay between the start command and the closing of the breaker";
+  parameter SI.Time Ti = 20 "Integral time of the governor (frequency restoration, slow isochronous)";
+  parameter Boolean inParallelo = false
+    "true: breaker always closed, droop only (at 60 Hz it delivers nothing: it takes the load when the frequency falls)"
+    annotation (Evaluate=true);
+
+  Modelica.Electrical.Analog.Interfaces.PositivePin p;
+  Modelica.Electrical.Analog.Interfaces.NegativePin n;
+  Modelica.Blocks.Interfaces.BooleanInput avvio "Start command (latched)";
+
+  SeaCore.Electrical.Components.Generator gen(dr=dr);
+  Modelica.Mechanics.Rotational.Components.Inertia rotore(J=J, w(start=dr.w_TG, fixed=true));
+  Modelica.Mechanics.Rotational.Sources.Torque motore;
+  Modelica.Electrical.Analog.Ideal.IdealClosingSwitch interruttore(Ron=1e-4, Goff=1e-6);
+  SI.Power P_motore(start=0, fixed=true) "Diesel engine power";
+  Real x(start=0, fixed=true) "Integral of the governor";
+  discrete SI.Time t_avvio(start=1e9, fixed=true);
+  Boolean collegato = inParallelo or time >= t_avvio + ritardo "Breaker closed";
+
+equation
+  when avvio then
+    t_avvio = time;
+  end when;
+  der(x) = if collegato and not inParallelo then (dr.w_TG - rotore.w)/dr.w_TG/Ti else 0;
+  T_motore*der(P_motore) = min(P_max, max(0, P_max*((dr.w_TG - rotore.w)/(statismo*dr.w_TG) + x))) - P_motore;
+  motore.tau = P_motore/max(rotore.w, 1);
+  connect(motore.flange, rotore.flange_a);
+  connect(rotore.flange_b, gen.flange);
+  connect(gen.p, interruttore.p);
+  connect(interruttore.n, p);
+  connect(gen.n, n);
+  interruttore.control = collegato;
+
+  annotation (Documentation(info="<html>
+<p>With <code>inParallelo=true</code> the diesel stays connected to the switchboard at zero power (60 Hz) and takes the load
+by droop when the frequency falls, without a voltage gap. Otherwise it spins at no load at nominal speed; on the start command the breaker closes after
+<code>ritardo</code> (start-up and synchronisation time). Then the governor (droop plus slow integral)
+brings the power up to P_max with time constant T_motore.</p>
+</html>"));
+end EmergencyDiesel;
