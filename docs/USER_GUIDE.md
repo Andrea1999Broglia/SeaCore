@@ -14,8 +14,9 @@ It contains two complete turbo-electric ships built from the same components:
 Both can be fitted to a two-shaft naval ship or to a single-shaft container ship (KCS geosim), and both can carry an
 optional battery on the switchboard.
 
-This guide is for users of the library. The classes are documented in `docs/COMPONENT_REFERENCE.md`; the
-assumptions, references and limitations in `docs/ASSUMPTIONS.md`, `docs/REFERENCES.md` and `docs/LIMITATIONS.md`.
+This guide is for users of the library. Every class (connectors, main parameters, states and governing equations) is
+documented in [`docs/COMPONENT_REFERENCE.md`](COMPONENT_REFERENCE.md). The assumptions,
+references and limitations are in `docs/ASSUMPTIONS.md`, `docs/REFERENCES.md` and `docs/LIMITATIONS.md`.
 
 ---
 
@@ -324,6 +325,7 @@ the components), `notebooks/softwarex.ipynb` (figures and checks of the Software
 
 | File | Content |
 |---|---|
+| `docs/COMPONENT_REFERENCE.md` | every class of the library: connectors, main parameters, states and governing equations |
 | `docs/ASSUMPTIONS.md` | every assumption (`A-*`) with its type, the results that depend on it and its source; index of all parameters |
 | `docs/REFERENCES.md` | the literature cited by the code and the documents (`REF-*`) |
 | `docs/LIMITATIONS.md` | results that contradict a test, physics or the design intent but follow from a declared assumption, with the options and the decision |

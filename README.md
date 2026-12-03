@@ -1,4 +1,9 @@
-# SeaCore
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/seacore_logo_dark.svg">
+    <img src="docs/logo/seacore_logo_light.svg" alt="SeaCore" width="560">
+  </picture>
+</p>
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24785682.svg)](https://doi.org/10.5281/zenodo.24785682)
 
