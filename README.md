@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/seacore_logo_dark.svg">
-    <img src="docs/logo/seacore_logo_light.svg" alt="SeaCore" width="560">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/v3_senza_ricciolo/seacore_logo_dark.svg">
+    <img src="docs/logo/v3_senza_ricciolo/seacore_logo_light.svg" alt="SeaCore" width="560">
   </picture>
 </p>
 
