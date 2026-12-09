@@ -1,0 +1,95 @@
+within SeaCore.SteamGenerator;
+model PRHRS
+  "Passive residual heat removal of a once-through SG module (as SMART): steam from the SG to a heat exchanger in a tank, condensate back to the SG inlet"
+  import Modelica.Units.SI;
+
+  replaceable package Medium = Modelica.Media.Water.StandardWater
+    constrainedby Modelica.Media.Interfaces.PartialTwoPhaseMedium annotation (choicesAllMatching=true);
+
+  parameter SeaCore.SteamGenerator.Data.PRHRS d = SeaCore.SteamGenerator.Data.PRHRS() "Train data";
+  parameter SI.Position r_vapore[3] = {0, 0, 8} "Steam take-off (SG outlet) in the ship frame";
+  parameter SI.Position r_ritorno[3] = {0, 0, 0} "Condensate return (SG feedwater inlet) in the ship frame";
+  parameter Integer nNodi_hx = 6 "Nodes of the heat exchanger";
+  parameter Medium.AbsolutePressure p_start = 5.5e6 "Initial pressure (that of the SG)";
+  final parameter SI.Position r_hx_alto[3] = {r_vapore[1], r_vapore[2], d.z_hx_alto};
+  final parameter SI.Position r_hx_basso[3] = {r_vapore[1], r_vapore[2], d.z_hx_basso};
+
+  Modelica.Blocks.Interfaces.BooleanInput attivo "PRHRS signal (scram): opens the valves after d.t_ritardo";
+  Modelica.Blocks.Interfaces.BooleanOutput aperto "PRHRS valves open (main steam and feedwater to be isolated)";
+  Modelica.Blocks.Interfaces.RealOutput M_circuito(unit="kg") "Water mass in the PRHRS circuit";
+  Modelica.Fluid.Interfaces.FluidPort_a port_vapore(redeclare package Medium = Medium) "From the SG (steam outlet)";
+  Modelica.Fluid.Interfaces.FluidPort_b port_ritorno(redeclare package Medium = Medium) "To the SG (feedwater inlet)";
+
+  // Circuit: in normal service stagnant steam up to the heat exchanger, cold condensate in the exchanger and in the return
+  // up to the closed valve (stagnant branches: relative pressures and regularisation at 0.1 of the design flow)
+  SeaCore.ThermalHydraulics.Pipe lineaVapore(redeclare package Medium = Medium, nNodi=2, r_a=r_vapore,
+    r_b=r_hx_alto, A=Modelica.Constants.pi*d.D_vapore^2/4, dp_nom=0.3*d.dp_nom, m_flow_nom=d.m_flow_nom,
+    m_flow_small=0.1*d.m_flow_nom, pressioneRelativa=true,
+    inizializzazione=SeaCore.ThermalHydraulics.Types.Initialization.RegimePressione, p_a_start=p_start,
+    h_start=Medium.dewEnthalpy(Medium.setSat_p(p_start)) + 1e4) "Steam line (rising)";
+  SeaCore.ThermalHydraulics.Pipe scambiatore(redeclare package Medium = Medium, nNodi=nNodi_hx, r_a=r_hx_alto,
+    r_b=r_hx_basso, L=d.L_tubi, A=d.N_tubi*Modelica.Constants.pi*d.D_i^2/4, D_h=d.D_i, A_scambio=d.A_scambio,
+    scambio=SeaCore.ThermalHydraulics.Types.HeatTransferModel.Costante, alpha_nom=d.alpha_interno,
+    dp_nom=0.3*d.dp_nom, m_flow_nom=d.m_flow_nom, m_flow_small=0.1*d.m_flow_nom, pressioneRelativa=true,
+    inizializzazione=SeaCore.ThermalHydraulics.Types.Initialization.RegimePressione, p_a_start=p_start,
+    T_start=d.T_vasca) "Tubes of the condensing heat exchanger (descending)";
+  SeaCore.ThermalHydraulics.Pipe lineaRitorno(redeclare package Medium = Medium, nNodi=3, r_a=r_hx_basso,
+    r_b=r_ritorno, A=Modelica.Constants.pi*d.D_ritorno^2/4, dp_nom=0.3*d.dp_nom, m_flow_nom=d.m_flow_nom,
+    m_flow_small=0.1*d.m_flow_nom, pressioneRelativa=true,
+    inizializzazione=SeaCore.ThermalHydraulics.Types.Initialization.RegimePressione, p_a_start=p_start,
+    T_start=d.T_vasca) "Condensate return line (descending)";
+  Modelica.Fluid.Valves.ValveLinear valvola(redeclare package Medium = Medium, dp_nominal=0.1*d.dp_nom,
+    m_flow_nominal=d.m_flow_nom) "PRHRS isolation valve (on the return, as in SMART)";
+  Modelica.Blocks.Sources.RealExpression comando(y=if attivo_ritardato then 1 else 0)
+    "Tight shut-off: with a leakage of even 1e-4 the SG pressure drop (3 bar) pushes a reverse flow of
+    about 0.03 kg/s, below m_flow_small, and the regularised enthalpy transport makes the energy of the nodes drift";
+  Modelica.Blocks.Continuous.FirstOrder manovra(T=d.T_valvole, initType=Modelica.Blocks.Types.Init.InitialOutput,
+    y_start=0) "Valve stroke";
+
+  // Tank (ECT)
+  Modelica.Thermal.HeatTransfer.Components.ThermalConductor pareteVasca[nNodi_hx](
+    each G=d.alpha_esterno*d.A_scambio/nNodi_hx) "Tube wall and heat transfer to the tank water";
+  Modelica.Thermal.HeatTransfer.Components.HeatCapacitor vasca(C=d.V_vasca*995*4180,
+    T(start=d.T_vasca, fixed=true)) "Tank water (heat capacity only)";
+
+  discrete Boolean attivo_ritardato(start=false, fixed=true) "Valves open (signal + delay), latched";
+  discrete SI.Time t_segnale(start=-1, fixed=true) "Time of the signal";
+  SI.HeatFlowRate Q_vasca = -sum(scambiatore.heatPorts.Q_flow) "Power given to the tank";
+  SI.MassFlowRate m_flow = valvola.m_flow "Circulation flow (towards the SG)";
+  SI.Mass M = sum(lineaVapore.M) + sum(scambiatore.M) + sum(lineaRitorno.M) "Water in the PRHRS circuit";
+
+equation
+  aperto = attivo_ritardato;
+  M_circuito = M;
+  when attivo then
+    t_segnale = time;
+  end when;
+  when attivo and time >= pre(t_segnale) + d.t_ritardo and pre(t_segnale) >= 0 then
+    attivo_ritardato = true;
+  end when;
+  connect(comando.y, manovra.u);
+  valvola.opening = min(1, max(0, manovra.y)) "Bounded: the filter gives -1e-21 around zero";
+  connect(port_vapore, lineaVapore.port_a);
+  connect(lineaVapore.port_b, scambiatore.port_a);
+  connect(scambiatore.port_b, lineaRitorno.port_a);
+  connect(lineaRitorno.port_b, valvola.port_a);
+  connect(valvola.port_b, port_ritorno);
+  for i in 1:nNodi_hx loop
+    connect(scambiatore.heatPorts[i], pareteVasca[i].port_a);
+    connect(pareteVasca[i].port_b, vasca.port);
+  end for;
+  annotation (Documentation(info="<html>
+<p>One train of the SMART PRHRS (docs/REFERENCES.md REF-30, REF-31): on scram the PRHRS valves open (here
+<code>d.t_ritardo</code> after the signal) while main steam and feedwater are isolated by the model that uses it; the
+secondary side of the SG becomes a closed circuit in natural circulation: the steam rises in <code>lineaVapore</code>
+to the heat exchanger immersed in the tank, condenses, and the condensate descends in <code>lineaRitorno</code> to
+the feedwater inlet of the SG. The driving head is the difference between the condensate column (from the exchanger at elevation
+<code>d.z_hx_basso</code> to the SG inlet) and the steam and mixture in the SG and in the steam line.</p>
+<p>In normal service the circuit is full of stagnant steam up to the exchanger and of cold condensate in the exchanger and
+in the return, with the valve tightly closed (dead-end branch, pressure set by the steam take-off): stagnant branches with
+relative pressures and regularisation at 0.1 of the design flow (A-TH-06, A-TH-08).</p>
+<p>Simplifications (A-SG-09): tank as a heat capacity only (no boiling: with 100 m3 per train and about 4 MW it
+heats up by about 18 K in 30 minutes, from 40 to 58 °C), constant heat transfer coefficient on the tube side (condensation and subcooled condensate),
+no make-up tank.</p>
+</html>"));
+end PRHRS;

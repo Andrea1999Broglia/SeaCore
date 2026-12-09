@@ -1,0 +1,49 @@
+within SeaCore.Reactor.Components;
+model XenonIodine "I-135 / Xe-135 chain and xenon reactivity"
+  import SeaCore.Reactor.Types;
+
+  parameter SeaCore.Reactor.Data.Xenon dati = SeaCore.Reactor.Data.Xenon() "Parameters";
+  parameter Types.RelativePower n_start = 1 "Relative power for the initial equilibrium";
+  parameter Boolean inizioEquilibrio = true
+    "true: I and Xe in equilibrium with n_start; false: clean core (I = Xe = 0)" annotation (Evaluate=true);
+  parameter Boolean quasiStatico = false
+    "true: I and Xe always in equilibrium with the current power (steady-state maps); false: full dynamics"
+    annotation (Evaluate=true);
+
+  Modelica.Blocks.Interfaces.RealInput n(unit="1") "Relative fission power";
+  Modelica.Blocks.Interfaces.RealOutput rho_Xe(unit="1") "Xenon reactivity (negative)";
+
+  Types.AtomicDensity I "I-135 density";
+  Types.AtomicDensity X "Xe-135 density";
+  Types.NeutronFlux phi = dati.phi_nom*max(n, 0) "Neutron flux";
+
+initial equation
+  if not quasiStatico then
+    if inizioEquilibrio then
+      der(I) = 0;
+      der(X) = 0;
+    else
+      I = 0;
+      X = 0;
+    end if;
+  end if;
+
+equation
+  if quasiStatico then
+    0 = dati.gamma_I*dati.Sigma_f*phi - dati.lambda_I*I;
+    0 = dati.gamma_X*dati.Sigma_f*phi + dati.lambda_I*I - dati.lambda_X*X - dati.sigma_X*phi*X;
+  else
+    der(I) = dati.gamma_I*dati.Sigma_f*phi - dati.lambda_I*I;
+    der(X) = dati.gamma_X*dati.Sigma_f*phi + dati.lambda_I*I - dati.lambda_X*X - dati.sigma_X*phi*X;
+  end if;
+  rho_Xe = -dati.sigma_X*X/(dati.nu*dati.Sigma_f);
+
+  annotation (Documentation(info="<html>
+<p>Reactivity approximated as -sigma_X*X/(nu*Sigma_f) (xenon absorption relative to
+neutron production). At equilibrium at flux phi:
+rho_Xe = -(gamma_I + gamma_X)/nu * sigma_X*phi/(lambda_X + sigma_X*phi), independent of Sigma_f.
+With the defaults, about -2200 pcm at nominal power.</p>
+<p>With <code>quasiStatico=true</code> iodine and xenon stay in equilibrium with the current power (no dynamics over
+hours): used for the steady-state maps.</p>
+</html>"));
+end XenonIodine;

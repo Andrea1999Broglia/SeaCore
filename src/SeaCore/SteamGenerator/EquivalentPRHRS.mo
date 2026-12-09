@@ -1,0 +1,55 @@
+within SeaCore.SteamGenerator;
+model EquivalentPRHRS
+  "PRHRS as an equivalent heat sink on the primary side of the SG (for the quasi-static SG, which does not represent natural circulation in the tubes)"
+  import Modelica.Units.SI;
+
+  parameter SeaCore.SteamGenerator.Data.PRHRS d = SeaCore.SteamGenerator.Data.PRHRS() "Train data";
+  parameter Integer n = 20 "Nodes of the primary side of the SG";
+  parameter SI.Temperature T_progetto = 553.15
+    "Primary temperature at which the train removes the design capacity d.Q_nom (280 °C, about the saturated SG outlet
+    in the natural-circulation bench TestPRHRS: 3.95 MW at 281 °C, G-11)";
+  parameter SI.Temperature T_mare = 298.15
+    "Sink: sea water at constant temperature (as the condenser), passive natural-convection heat exchanger
+    (decision of 2026-10-01: no tank, the sea is also the sink of the secondary; it works in a blackout)";
+  final parameter SI.ThermalConductance G = d.Q_nom/(T_progetto - T_mare) "Equivalent primary-sea conductance";
+
+  Modelica.Blocks.Interfaces.BooleanInput attivo "PRHRS signal (scram): sink active after d.t_ritardo";
+  Modelica.Blocks.Interfaces.BooleanOutput aperto "PRHRS valves open (main steam and feedwater to be isolated)";
+  Modelica.Blocks.Interfaces.RealOutput M_circuito(unit="kg") "Mass of the circuit (0: no water circuit)";
+  parameter SI.Temperature T_start = 568.15
+    "Start value of the port temperatures (mean of the primary in the SG): with the sink connected omc chooses the
+    port temperatures as iteration variables of the initial system, and with the default of 288 K it does not converge"
+    annotation (Dialog(tab="Initialization"));
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a ports[n](each T(start=T_start)) "Nodes of the primary side of the SG";
+
+  discrete Boolean attivo_ritardato(start=false, fixed=true);
+  discrete SI.Time t_segnale(start=-1, fixed=true);
+  Modelica.Blocks.Sources.RealExpression comando(y=if attivo_ritardato then 1 else 0);
+  Modelica.Blocks.Continuous.FirstOrder manovra(T=d.T_valvole, initType=Modelica.Blocks.Types.Init.InitialOutput,
+    y_start=0) "Gradual opening of the valves";
+  SI.HeatFlowRate Q_mare = sum(ports.Q_flow) "Power removed from the primary and given to the sea";
+
+equation
+  when attivo then
+    t_segnale = time;
+  end when;
+  when attivo and time >= pre(t_segnale) + d.t_ritardo and pre(t_segnale) >= 0 then
+    attivo_ritardato = true;
+  end when;
+  connect(comando.y, manovra.u);
+  for i in 1:n loop
+    ports[i].Q_flow = min(1, max(0, manovra.y))*G/n*(ports[i].T - T_mare);
+  end for;
+  aperto = pre(attivo_ritardato) "Previous event iteration: with the quasi-static SG the loop signal -> isolation
+    -> valves -> superheat -> protections -> scram -> signal does not cross any state and omc does not solve the initial
+    system (as A-NUM-11)";
+  M_circuito = 0;
+  annotation (Documentation(info="<html>
+<p>With the quasi-static SG (<code>HelicalSteamGeneratorQS</code>) the secondary has no storage and cannot
+represent the natural circulation of the PRHRS in the tubes (G-11). This model replaces it with a heat sink
+on the nodes of the primary side of the SG: after the scram and the signal delay (as in <code>PRHRS</code>, REF-30, REF-31) the
+heat goes from the local primary temperature to the sea (25 °C, passive heat exchanger, no tank) with a conductance tuned on the
+natural-circulation bench (3.6 MW per train with the primary at 280 °C). The flow of the circuit, the pressure of the
+isolated secondary and its dynamics are lost (A-SG-13).</p>
+</html>"));
+end EquivalentPRHRS;

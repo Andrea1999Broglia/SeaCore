@@ -1,0 +1,18 @@
+# simulation output and generated data
+build/*
+!build/.gitkeep
+__pycache__/
+*.pyc
+# OpenModelica artefacts
+*.c
+*.h
+*.o
+*.exe
+*.log
+*.libs
+*.makefile
+*_init.xml
+*_info.json
+*_JacA.bin
+*.bin
+*.mat

@@ -1,0 +1,21 @@
+# Titolo di primo dryout e di dryout completo nel tubo elicoidale SIET (12 prove, sottoraffreddamento all'ingresso 50 K)
+# Fonte: REF-42, L. Santini, A. Cioncolini, C. Lombardi, M. E. Ricotti, "Dryout occurrence in a helically coiled steam
+#   generator for nuclear power application", EPJ Web of Conferences 67 (2014) 02102, figure 4 (primo dryout) e 5
+#   (ultimo dryout); https://doi.org/10.1051/epjconf/20146702102 (stato R, letta il 2026-10-03)
+# Testo: primo dryout fra 0,72 e 0,92, dryout completo fra 0,89 e 0,96; G 199-810 kg/m2s, p 10,7-60,7 bar,
+#   q 43,6-209,3 kW/m2; incertezza sul titolo circa +-0,06 (barre d'errore delle figure)
+# Estrazione: figura raster (150 dpi), valori letti a vista dal centro dei marcatori; incertezza di lettura circa
+#   +-0,01 sul titolo e +-1 bar sulla pressione. Solo il primo dryout (figura 4); il dryout completo è citato dal testo
+G_kg_m2s,p_bar,x_primo_dryout
+200,18,0.77
+200,40,0.805
+200,58,0.72
+400,18,0.855
+400,40,0.845
+400,61,0.785
+600,11,0.92
+600,38,0.855
+600,58,0.85
+800,14,0.91
+800,35,0.875
+800,57,0.88

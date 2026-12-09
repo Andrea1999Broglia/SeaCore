@@ -1,0 +1,30 @@
+# NS Savannah, prova di transitorio "60% to base load uncontrolled": chiusura della valvola di propulsione a velocità
+# di emergenza da 60 % della potenza, barre non mosse (risposta naturale dell'impianto), in mare, 1962
+# Fonte: REF-129, N.S. Savannah Safety Assessment, Volume V, Part II, Chapter III, Figure V-C1 (p. 159 del documento,
+#   p. 165 del PDF NRC ADAMS ML26236A235); immagine: parte2_p165_figura_V-C1.png
+# Estrazione (2026-10-19): lettura a vista sulla figura a 400 dpi con griglie di calibrazione sovrapposte, verificate
+#   sulle etichette stampate degli assi (pressione del vapore 550-750 psig, potenza neutronica 20-85 % del fondo
+#   scala, T media 508-518 F, pressione del pressurizzatore 1700-1850 psig, livello 30-40 in, tempo 0-6 min a 390 px/min)
+# Incertezza di lettura: tempo +-0.03 min, pressione del vapore +-5 psig, portata +-3 klb/h, potenza neutronica +-1 %FS,
+#   T media +-0.3 F, pressione del pressurizzatore +-4 psig, livello +-0.4 in
+# Note: la chiusura inizia a circa 0.10 min della carta; Ni: 3e-5 A fondo scala = 50 MW (1.67 MW/uA); la potenza
+#   neutronica a 6 min sta ancora calando; la portata iniziale (158 klb/h) è il primo punto leggibile dopo l'inizio
+# Letti direttamente: righe 0, 0.5, 1.0, 1.5 ... 6.0 min; nelle righe 0.25, 0.75 e 1.25 min T media, pressione e
+#   livello del pressurizzatore sono interpolati fra punti letti (picco di pressione del pressurizzatore letto: 1782 psig a 0.67 min)
+t_min,p_vapore_psig,portata_vapore_klbh,ni_pct_fs,tavg_F,p_prz_psig,livello_prz_in
+0.00,550,158,85.5,508.0,1736,30.0
+0.25,576,88,85.0,508.1,1745,30.5
+0.50,617,71,78.1,508.3,1775,31.7
+0.75,633,67,73.0,509.2,1781,33.5
+1.00,648,67,66.8,510.5,1752,37.4
+1.25,660,66,61.8,512.0,1751,38.2
+1.50,671,52,57.1,513.6,1754,38.8
+2.00,687,50,49.4,515.7,1768,40.0
+2.50,697,47,40.4,517.5,1759,40.9
+3.00,702,47,36.5,518.3,1756,40.8
+3.50,704,46,34.2,518.8,1745,40.8
+4.00,704,46,31.9,518.9,1736,40.3
+4.50,704,46,30.8,519.0,1729,39.5
+5.00,703,46,30.2,518.9,1723,38.5
+5.50,702,45,29.4,518.7,1717,37.5
+6.00,698,44,27.3,518.2,1710,36.4
