@@ -86,7 +86,7 @@ BSD-3-Clause, see [`LICENSE.txt`](LICENSE.txt).
 
 Please cite the archived release of the version you used:
 
-> A. Broglia, *SeaCore v1.0.1*, Zenodo, 2026. https://doi.org/10.5281/zenodo.24785682
+> A. Broglia, *SeaCore v1.0.1*, Zenodo, 2026. https://doi.org/10.5281/zenodo.25014603
 
 The DOI https://doi.org/10.5281/zenodo.24785682 always resolves to the latest release. An article describing the library
 is in preparation.
