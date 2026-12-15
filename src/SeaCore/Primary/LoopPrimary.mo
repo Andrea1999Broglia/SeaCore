@@ -21,13 +21,20 @@ model LoopPrimary "Complete primary circuit: vessel with core, 2 loops, surge li
   final parameter Integer nGV = dp.nNodi_gv;
 
   // Interfaces
-  Modelica.Blocks.Interfaces.BooleanInput pompa_accesa[2] "Power supply of the pumps of the two loops";
-  Modelica.Blocks.Interfaces.RealInput z_cmd(unit="1") "Commanded rod withdrawal";
-  Modelica.Blocks.Interfaces.BooleanInput scram_manuale "Manual scram";
-  Modelica.Blocks.Interfaces.RealInput Q_riscaldatori(unit="W") "Pressurizer heaters";
-  Modelica.Blocks.Interfaces.RealInput apertura_spray(unit="1") "Opening of the spray valve (0..1)";
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPorts_gv1[2*nGV] "SG tubes of loop 1";
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPorts_gv2[2*nGV] "SG tubes of loop 2";
+  Modelica.Blocks.Interfaces.BooleanInput pompa_accesa[2] "Power supply of the pumps of the two loops"
+    annotation (Placement(transformation(extent={{-120,-90},{-100,-70}})));
+  Modelica.Blocks.Interfaces.RealInput z_cmd(unit="1") "Commanded rod withdrawal"
+    annotation (Placement(transformation(extent={{-120,-10},{-100,10}})));
+  Modelica.Blocks.Interfaces.BooleanInput scram_manuale "Manual scram"
+    annotation (Placement(transformation(extent={{-120,-50},{-100,-30}})));
+  Modelica.Blocks.Interfaces.RealInput Q_riscaldatori(unit="W") "Pressurizer heaters"
+    annotation (Placement(transformation(extent={{-120,70},{-100,90}})));
+  Modelica.Blocks.Interfaces.RealInput apertura_spray(unit="1") "Opening of the spray valve (0..1)"
+    annotation (Placement(transformation(extent={{-120,30},{-100,50}})));
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPorts_gv1[2*nGV] "SG tubes of loop 1"
+    annotation (Placement(transformation(extent={{90,30},{110,50}})));
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPorts_gv2[2*nGV] "SG tubes of loop 2"
+    annotation (Placement(transformation(extent={{90,-50},{110,-30}})));
 
   // Vessel
   SeaCore.ThermalHydraulics.Volume anelloIngresso(redeclare package Medium = Medium, nPorts=4,
@@ -107,7 +114,22 @@ equation
   connect(heatPorts_gv1, anello1.heatPorts_gv);
   connect(heatPorts_gv2, anello2.heatPorts_gv);
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-32,60},{32,-70}}, lineColor={0,0,0}, fillColor={135,135,135}, fillPattern=FillPattern.Solid, radius=28),
+      Rectangle(extent={{-26,54},{26,-64}}, lineColor={0,0,0}, fillColor={225,238,255}, fillPattern=FillPattern.Solid, radius=22),
+      Rectangle(extent={{-19,-8},{-14,-48}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-9,-8},{-4,-48}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{1,-8},{6,-48}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{11,-8},{16,-48}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-92,80},{-62,-20}}, lineColor={0,0,0}, fillColor={225,238,255}, fillPattern=FillPattern.Solid, radius=14),
+      Line(points={{-32,25},{-70,25},{-70,50}}, color={191,0,0}, thickness=1),
+      Line(points={{-84,50},{-84,-50},{-32,-50}}, color={0,127,255}, thickness=1),
+      Ellipse(extent={{-68,-40},{-48,-60}}, lineColor={0,0,0}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{62,80},{92,-20}}, lineColor={0,0,0}, fillColor={225,238,255}, fillPattern=FillPattern.Solid, radius=14),
+      Line(points={{32,25},{70,25},{70,50}}, color={191,0,0}, thickness=1),
+      Line(points={{84,50},{84,-50},{32,-50}}, color={0,127,255}, thickness=1),
+      Ellipse(extent={{48,-40},{68,-60}}, lineColor={0,0,0}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>Vessel: inlet annulus (collects the cold legs) → downcomer → lower plenum → core →
 upper plenum → the two loops. The pressurizer is connected by the surge line (nearly stagnant branch,
 regularised below 0.1*m_flow_surge) to the junction on the hot leg of loop 1 and sets the pressure level

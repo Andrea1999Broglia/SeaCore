@@ -37,17 +37,24 @@ block FeedwaterControllerOT
   parameter Real k_surriscaldamento(unit="kg/(s.K)") = 0.8
     "Feedwater reduction per kelvin below the threshold (2 % of the nominal flow per kelvin: -20 % at 5 K)";
   Modelica.Blocks.Interfaces.RealInput surriscaldamento(unit="K") if usaLimiteSurriscaldamento
-    "Superheat at the outlet of its own SG";
+    "Superheat at the outlet of its own SG"
+    annotation (Placement(transformation(extent={{-120,-26},{-100,-6}})));
   Modelica.Blocks.Interfaces.BooleanInput seguiPotenza if usaSeguiPotenza
-    "Turbine tripped: the feedwater follows the reactor power (runback), without PI on the pressure";
+    "Turbine tripped: the feedwater follows the reactor power (runback), without PI on the pressure"
+    annotation (Placement(transformation(extent={{-120,-90},{-100,-70}})));
   Modelica.Blocks.Interfaces.RealInput errore_Tmedia(unit="K") if usaSeguiPotenza
-    "Mean primary temperature minus the reference in use (runback: the SG brings the primary back to the reference)";
-  Modelica.Blocks.Interfaces.RealInput p_vapore(unit="Pa") "Steam pressure at the SG outlet";
+    "Mean primary temperature minus the reference in use (runback: the SG brings the primary back to the reference)"
+    annotation (Placement(transformation(extent={{-120,-58},{-100,-38}})));
+  Modelica.Blocks.Interfaces.RealInput p_vapore(unit="Pa") "Steam pressure at the SG outlet"
+    annotation (Placement(transformation(extent={{-120,70},{-100,90}})));
   Modelica.Blocks.Interfaces.RealInput portata_richiesta(unit="kg/s")
-    "Steam flow requested by the turbine load (feedforward): not the measured flow, see the documentation";
+    "Steam flow requested by the turbine load (feedforward): not the measured flow, see the documentation"
+    annotation (Placement(transformation(extent={{-120,38},{-100,58}})));
   Modelica.Blocks.Interfaces.RealInput potenza_disponibile(unit="W")
-    "Thermal power available for this SG (half of the reactor power): cross-limit";
-  Modelica.Blocks.Interfaces.RealOutput portata_alimento(unit="kg/s") "Requested feedwater flow";
+    "Thermal power available for this SG (half of the reactor power): cross-limit"
+    annotation (Placement(transformation(extent={{-120,6},{-100,26}})));
+  Modelica.Blocks.Interfaces.RealOutput portata_alimento(unit="kg/s") "Requested feedwater flow"
+    annotation (Placement(transformation(extent={{100,-10},{120,10}})));
   Modelica.Blocks.Continuous.LimPID pid(controllerType=Modelica.Blocks.Types.SimpleController.PI, k=k, Ti=Ti,
     yMax=dm_pid, yMin=-dm_pid, initType=Modelica.Blocks.Types.Init.InitialOutput, y_start=0);
   Modelica.Blocks.Sources.Constant rif(k=p_rif);
@@ -74,7 +81,10 @@ equation
     else max(0, min(min(min(m_max, m_progetto), (1 + margine)*max(0, potenza_disponibile)/dh_nom + dm_limite),
       max(0, portata_richiesta + pid.y))
       - k_surriscaldamento*max(0, surriscaldamento_min - surriscaldamento_int));
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,-100},{100,100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{-90,40},{90,-40}}, textColor={0,0,127}, textString="Feedwater"),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>In a once-through SG the steam produced is the feedwater itself: the feedwater flow sets the steam flow and,
 with the primary temperature, the power and the superheat. The steam pressure measures the imbalance between
 the steam produced and the steam drawn by the turbine valves: the controller follows the load demand (feedforward

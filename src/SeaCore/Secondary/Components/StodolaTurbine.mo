@@ -16,9 +16,12 @@ model StodolaTurbine "Steam turbine section: Stodola ellipse, isentropic efficie
   final parameter Real K_t(unit="m2") = m_flow_nom/sqrt(p_in_nom*d_in_nom*(1 - (p_out_nom/p_in_nom)^2))
     "Stodola constant";
 
-  Modelica.Fluid.Interfaces.FluidPort_a port_a(redeclare package Medium = Medium, m_flow(start=m_flow_nom)) "Admission";
-  Modelica.Fluid.Interfaces.FluidPort_b port_b(redeclare package Medium = Medium, m_flow(start=-m_flow_nom)) "Exhaust";
-  Modelica.Mechanics.Rotational.Interfaces.Flange_b flange "Shaft (towards the generator)";
+  Modelica.Fluid.Interfaces.FluidPort_a port_a(redeclare package Medium = Medium, m_flow(start=m_flow_nom)) "Admission"
+    annotation (Placement(transformation(extent={{-110,70},{-90,90}})));
+  Modelica.Fluid.Interfaces.FluidPort_b port_b(redeclare package Medium = Medium, m_flow(start=-m_flow_nom)) "Exhaust"
+    annotation (Placement(transformation(extent={{90,-90},{110,-70}})));
+  Modelica.Mechanics.Rotational.Interfaces.Flange_b flange "Shaft (towards the generator)"
+    annotation (Placement(transformation(extent={{90,-10},{110,10}})));
 
   SI.MassFlowRate m_flow = port_a.m_flow "Flow";
   SI.AbsolutePressure p_in = port_a.p;
@@ -64,7 +67,12 @@ equation
   port_a.C_outflow = inStream(port_b.C_outflow);
   port_b.C_outflow = inStream(port_a.C_outflow);
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Line(points={{60,0},{100,0}}, color={135,135,135}, thickness=3),
+      Polygon(points={{-60,30},{60,80},{60,-80},{-60,-30},{-60,30}}, lineColor={0,0,0}, fillColor={192,192,192}, fillPattern=FillPattern.Solid),
+      Line(points={{-100,80},{-60,80},{-60,30}}, color={191,0,0}, thickness=1),
+      Line(points={{60,-80},{100,-80}}, color={128,128,255}, thickness=1),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <pre>  m = K_t sqrt(rho_in p_in) sqrt(1 - (p_out/p_in)^2)                      (Stodola ellipse)
   h_out = h_in - eta (h_in - h_is(p_out, s_in)),  eta = eta_secco (1 - a (y_in + y_is)/2)   (Baumann)
   W = m (h_in - h_out),  coppia = W/w</pre>

@@ -65,9 +65,12 @@ model Pipe "Finite-volume pipe with vectorial effective gravity (ship motion) an
     "Initial enthalpy per node (profile; uniform h_start by default)" annotation (Dialog(tab="Initialization"));
   parameter SI.MassFlowRate m_flow_start = 0 "Initial flow" annotation (Dialog(tab="Initialization"));
 
-  Modelica.Fluid.Interfaces.FluidPort_a port_a(redeclare package Medium = Medium, m_flow(start=m_flow_start));
-  Modelica.Fluid.Interfaces.FluidPort_b port_b(redeclare package Medium = Medium, m_flow(start=-m_flow_start));
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPorts[nNodi] "Heat exchange with the wall, per node";
+  Modelica.Fluid.Interfaces.FluidPort_a port_a(redeclare package Medium = Medium, m_flow(start=m_flow_start))
+    annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
+  Modelica.Fluid.Interfaces.FluidPort_b port_b(redeclare package Medium = Medium, m_flow(start=-m_flow_start))
+    annotation (Placement(transformation(extent={{90,-10},{110,10}})));
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPorts[nNodi] "Heat exchange with the wall, per node"
+    annotation (Placement(transformation(extent={{-10,40},{10,60}})));
 
   Medium.BaseProperties medium[nNodi](
     each preferredMediumStates=not pressioneRelativa,
@@ -308,7 +311,10 @@ equation
   port_a.C_outflow = inStream(port_b.C_outflow);
   port_b.C_outflow = inStream(port_a.C_outflow);
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,40},{100,-40}}, lineColor={0,0,0}, fillColor={0,127,255}, fillPattern=FillPattern.HorizontalCylinder),
+      Line(points={{-55,0},{55,0}}, color={255,255,255}, thickness=1, arrow={Arrow.None,Arrow.Filled}),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>a-v-b structure: <code>nNodi</code> volumes with dynamic mass and energy balances,
 <code>nNodi+1</code> flow segments (half-segments at the ends). On each segment:</p>
 <pre>  L_j/A * dm_j/dt = p_up - p_down + d_j * gEff(r_mid)·(r_down - r_up) - dp_friction_j</pre>

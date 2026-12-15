@@ -26,6 +26,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from grafica import togli
 from sim import ROOT, riusabile
 
 DATI = ROOT / "build" / "risultati"
@@ -132,12 +133,12 @@ def solo_codice(testo: str) -> str:
 
 
 def hash_src() -> str:
-    """Hash del codice dei file di src/ che definiscono i modelli (.mo senza commenti e stringhe, package.order)."""
+    """Hash del codice dei file di src/ che definiscono i modelli (.mo senza commenti, stringhe e grafica, package.order)."""
     h = hashlib.sha1()
     for p in sorted((ROOT / "src").rglob("*")):
         if p.is_file() and (p.suffix == ".mo" or p.name == "package.order"):
             h.update(str(p.relative_to(ROOT)).encode())
-            h.update(solo_codice(p.read_text()).encode() if p.suffix == ".mo" else p.read_bytes())
+            h.update(solo_codice(togli(p.read_text())).encode() if p.suffix == ".mo" else p.read_bytes())
     return h.hexdigest()[:12]
 
 

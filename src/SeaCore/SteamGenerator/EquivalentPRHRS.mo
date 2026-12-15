@@ -13,14 +13,18 @@ model EquivalentPRHRS
     (decision of 2026-10-01: no tank, the sea is also the sink of the secondary; it works in a blackout)";
   final parameter SI.ThermalConductance G = d.Q_nom/(T_progetto - T_mare) "Equivalent primary-sea conductance";
 
-  Modelica.Blocks.Interfaces.BooleanInput attivo "PRHRS signal (scram): sink active after d.t_ritardo";
-  Modelica.Blocks.Interfaces.BooleanOutput aperto "PRHRS valves open (main steam and feedwater to be isolated)";
-  Modelica.Blocks.Interfaces.RealOutput M_circuito(unit="kg") "Mass of the circuit (0: no water circuit)";
+  Modelica.Blocks.Interfaces.BooleanInput attivo "PRHRS signal (scram): sink active after d.t_ritardo"
+    annotation (Placement(transformation(extent={{-120,-10},{-100,10}})));
+  Modelica.Blocks.Interfaces.BooleanOutput aperto "PRHRS valves open (main steam and feedwater to be isolated)"
+    annotation (Placement(transformation(extent={{100,30},{120,50}})));
+  Modelica.Blocks.Interfaces.RealOutput M_circuito(unit="kg") "Mass of the circuit (0: no water circuit)"
+    annotation (Placement(transformation(extent={{100,-50},{120,-30}})));
   parameter SI.Temperature T_start = 568.15
     "Start value of the port temperatures (mean of the primary in the SG): with the sink connected omc chooses the
     port temperatures as iteration variables of the initial system, and with the default of 288 K it does not converge"
     annotation (Dialog(tab="Initialization"));
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a ports[n](each T(start=T_start)) "Nodes of the primary side of the SG";
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a ports[n](each T(start=T_start)) "Nodes of the primary side of the SG"
+    annotation (Placement(transformation(extent={{-10,90},{10,110}})));
 
   discrete Boolean attivo_ritardato(start=false, fixed=true);
   discrete SI.Time t_segnale(start=-1, fixed=true);
@@ -44,7 +48,12 @@ equation
     -> valves -> superheat -> protections -> scram -> signal does not cross any state and omc does not solve the initial
     system (as A-NUM-11)";
   M_circuito = 0;
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Line(points={{0,60},{0,100}}, color={191,0,0}, thickness=1),
+      Rectangle(extent={{-90,60},{90,-90}}, lineColor={0,0,0}, fillColor={85,170,255}, fillPattern=FillPattern.Solid),
+      Line(points={{-90,52},{-75,68},{-60,52},{-45,68},{-30,52},{-15,68},{0,52},{15,68},{30,52},{45,68},{60,52},{75,68},{90,52}}, color={0,127,255}, thickness=0.5, smooth=Smooth.Bezier),
+      Line(points={{-50,-70},{50,-60.8333},{50,-51.6667},{-50,-42.5},{-50,-33.3333},{50,-24.1667},{50,-15},{-50,-5.83333},{-50,3.33333},{50,12.5},{50,21.6667},{-50,30.8333},{-50,40}}, color={191,0,0}, thickness=1),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>With the quasi-static SG (<code>HelicalSteamGeneratorQS</code>) the secondary has no storage and cannot
 represent the natural circulation of the PRHRS in the tubes (G-11). This model replaces it with a heat sink
 on the nodes of the primary side of the SG: after the scram and the signal delay (as in <code>PRHRS</code>, REF-30, REF-31) the

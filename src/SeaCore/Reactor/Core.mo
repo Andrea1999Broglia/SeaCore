@@ -41,11 +41,16 @@ model Core "PWR core: neutronics, fuel, coolant (FluidPort), rods and protection
     "Balancing reactivity (computed at initialization: zero total reactivity at t = 0)";
 
   // Interfaces
-  Modelica.Fluid.Interfaces.FluidPort_a port_a(redeclare package Medium = Medium) "Coolant inlet (bottom)";
-  Modelica.Fluid.Interfaces.FluidPort_b port_b(redeclare package Medium = Medium) "Coolant outlet (top)";
-  Modelica.Blocks.Interfaces.RealInput z_cmd(unit="1") "Commanded rod withdrawal (0..1)";
-  Modelica.Blocks.Interfaces.BooleanInput scram_manuale "Manual scram";
-  Modelica.Blocks.Interfaces.RealOutput P_termica(unit="W") "Total thermal power";
+  Modelica.Fluid.Interfaces.FluidPort_a port_a(redeclare package Medium = Medium) "Coolant inlet (bottom)"
+    annotation (Placement(transformation(extent={{-10,-110},{10,-90}})));
+  Modelica.Fluid.Interfaces.FluidPort_b port_b(redeclare package Medium = Medium) "Coolant outlet (top)"
+    annotation (Placement(transformation(extent={{-10,90},{10,110}})));
+  Modelica.Blocks.Interfaces.RealInput z_cmd(unit="1") "Commanded rod withdrawal (0..1)"
+    annotation (Placement(transformation(extent={{-120,50},{-100,70}})));
+  Modelica.Blocks.Interfaces.BooleanInput scram_manuale "Manual scram"
+    annotation (Placement(transformation(extent={{-120,-30},{-100,-10}})));
+  Modelica.Blocks.Interfaces.RealOutput P_termica(unit="W") "Total thermal power"
+    annotation (Placement(transformation(extent={{100,-10},{120,10}})));
 
   // Components
   SeaCore.Reactor.Components.PointKinetics cinetica(dati=dcin, n_start=n_start);
@@ -117,7 +122,16 @@ equation
   connect(port_a, refrigerante.port_a);
   connect(refrigerante.port_b, port_b);
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-60,95},{60,-95}}, lineColor={0,0,0}, fillColor={235,240,245}, fillPattern=FillPattern.Solid, radius=60),
+      Rectangle(extent={{-38,40},{-30,-60}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-21,40},{-13,-60}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-4,40},{4,-60}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{13,40},{21,-60}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{30,40},{38,-60}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid),
+      Line(points={{-25.5,85},{-25.5,20}}, color={0,0,0}, thickness=1.5),
+      Line(points={{8.5,85},{8.5,20}}, color={0,0,0}, thickness=1.5),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>Total reactivity = rods + feedback (Doppler, moderator) + xenon + samarium (optional, <code>samario</code>)
 + <code>rho_bias</code>.
 <code>rho_bias</code> is computed at initialization so that the core starts critical at

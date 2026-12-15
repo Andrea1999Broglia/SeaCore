@@ -14,9 +14,12 @@ model UTubeSteamGenerator "U-tube SG: tube wall (capacity and conduction) and Å
   parameter SI.Length livello_start = d.livello_nom "Initial level";
   parameter Medium.AbsolutePressure p_start = d.p_nom "Initial pressure";
 
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPorts_primario[n] "Inner face of the tubes (towards the primary)";
-  Modelica.Fluid.Interfaces.FluidPort_a port_alimento(redeclare package Medium = Medium) "Feedwater";
-  Modelica.Fluid.Interfaces.FluidPort_b port_vapore(redeclare package Medium = Medium) "Steam";
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPorts_primario[n] "Inner face of the tubes (towards the primary)"
+    annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
+  Modelica.Fluid.Interfaces.FluidPort_a port_alimento(redeclare package Medium = Medium) "Feedwater"
+    annotation (Placement(transformation(extent={{-10,-110},{10,-90}})));
+  Modelica.Fluid.Interfaces.FluidPort_b port_vapore(redeclare package Medium = Medium) "Steam"
+    annotation (Placement(transformation(extent={{-10,90},{10,110}})));
 
   SeaCore.ThermalHydraulics.PlaneWall parete(nNodi=n, A=d.A_parete, s=d.s_tubo, lambda=d.lambda_tubo,
     rho=d.rho_tubo, c=d.c_tubo, regimeIniziale=regimeIniziale, T_start=T_parete_start) "U-tubes";
@@ -33,4 +36,14 @@ equation
   connect(parete.heatPorts_b, secondario.heatPorts);
   connect(port_alimento, secondario.port_alimento);
   connect(secondario.port_vapore, port_vapore);
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Polygon(points={{-40,-98},{40,-98},{40,20},{65,45},{65,85},{40,98},{-40,98},{-65,85},{-65,45},{-40,20},{-40,-98}}, lineColor={0,0,0}, fillColor={225,238,255}, fillPattern=FillPattern.Solid),
+      Line(points={{-65,50},{65,50}}, color={0,127,255}, thickness=0.75),
+      Line(points={{-30,-98},{-30,-10},{-18,19},{18,19},{30,-10},{30,-98}}, color={191,0,0}, thickness=0.75),
+      Line(points={{-20,-98},{-20,-10},{-12,16},{12,16},{20,-10},{20,-98}}, color={191,0,0}, thickness=0.75),
+      Line(points={{-10,-98},{-10,-10},{-6,13},{6,13},{10,-10},{10,-98}}, color={191,0,0}, thickness=0.75),
+      Ellipse(extent={{-50,65},{-43,58}}, lineColor={0,127,255}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Ellipse(extent={{-20,78},{-13,71}}, lineColor={0,127,255}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Ellipse(extent={{12,68},{19,61}}, lineColor={0,127,255}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Ellipse(extent={{40,76},{47,69}}, lineColor={0,127,255}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}));
 end UTubeSteamGenerator;

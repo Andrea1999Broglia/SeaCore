@@ -21,13 +21,18 @@ model Loop "Primary loop: hot leg (with junction for the surge line), SG U-tubes
   final parameter Integer nGV = dp.nNodi_gv "Nodes per leg of the U-tubes";
   final parameter Real[3] sp = {1, lato, 1} "Mirror y -> lato*y";
 
-  Modelica.Fluid.Interfaces.FluidPort_a port_a(redeclare package Medium = Medium) "From the outlet nozzle of the vessel";
-  Modelica.Fluid.Interfaces.FluidPort_b port_b(redeclare package Medium = Medium) "To the inlet nozzle of the vessel";
+  Modelica.Fluid.Interfaces.FluidPort_a port_a(redeclare package Medium = Medium) "From the outlet nozzle of the vessel"
+    annotation (Placement(transformation(extent={{-110,50},{-90,70}})));
+  Modelica.Fluid.Interfaces.FluidPort_b port_b(redeclare package Medium = Medium) "To the inlet nozzle of the vessel"
+    annotation (Placement(transformation(extent={{-110,-70},{-90,-50}})));
   Modelica.Fluid.Interfaces.FluidPort_b port_surge(redeclare package Medium = Medium)
-    "Surge line branch on the hot leg (closed if left unconnected)";
+    "Surge line branch on the hot leg (closed if left unconnected)"
+    annotation (Placement(transformation(extent={{-10,90},{10,110}})));
   Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPorts_gv[2*nGV]
-    "Walls of the SG tubes: first the upward leg (from the bottom), then the downward leg (from the top)";
-  Modelica.Blocks.Interfaces.BooleanInput pompa_accesa "Power supply of the pump motor";
+    "Walls of the SG tubes: first the upward leg (from the bottom), then the downward leg (from the top)"
+    annotation (Placement(transformation(extent={{90,-10},{110,10}})));
+  Modelica.Blocks.Interfaces.BooleanInput pompa_accesa "Power supply of the pump motor"
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=90, origin={-20,-110})));
 
   SeaCore.ThermalHydraulics.Pipe gambaCalda1(redeclare package Medium = Medium,
     r_a=sp .* {0, dp.y_ugelli, dp.z_ugelli}, r_b=sp .* dp.r_giunzione, A=dp.A_gamba,
@@ -87,7 +92,14 @@ equation
     connect(heatPorts_gv[nGV + i], gvDiscesa.heatPorts[i]);
   end for;
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Line(points={{0,60},{0,100}}, color={0,127,255}, thickness=1),
+      Line(points={{-100,60},{60,60},{60,-60},{-100,-60}}, color={0,127,255}, thickness=3),
+      Rectangle(extent={{35,45},{85,-35}}, lineColor={0,0,0}, fillColor={225,238,255}, fillPattern=FillPattern.Solid, radius=20),
+      Line(points={{50,-30},{50,25},{70,25},{70,-30}}, color={191,0,0}, thickness=1),
+      Ellipse(extent={{-45,-38},{1,-82}}, lineColor={0,0,0}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Polygon(points={{-45,-60},{-12,-44},{-12,-76},{-45,-60}}, lineColor={0,0,0}, fillColor={0,127,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>Path: outlet nozzle of the vessel → hot leg (with the surge line junction) → SG U-tubes
 (upward and downward leg, <code>heatPorts_gv</code> towards the secondary side) → cold leg → pump
 (with simplified induction motor) → inlet nozzle of the vessel. Geometry and losses from

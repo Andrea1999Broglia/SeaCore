@@ -25,11 +25,15 @@ model TwoPhaseTank "Tank in liquid-vapour equilibrium: mixed inlets, liquid outl
     annotation (Dialog(tab="Initialization"));
 
   Modelica.Fluid.Interfaces.FluidPorts_b ports[nPorts](redeclare each package Medium = Medium)
-    "Inlets (in outflow they give the mixture)";
-  Modelica.Fluid.Interfaces.FluidPort_b port_liquido(redeclare package Medium = Medium) "Liquid outlet (bottom)";
+    "Inlets (in outflow they give the mixture)"
+    annotation (Placement(transformation(extent={{-10,-40},{10,40}}, rotation=90, origin={-40,90})));
+  Modelica.Fluid.Interfaces.FluidPort_b port_liquido(redeclare package Medium = Medium) "Liquid outlet (bottom)"
+    annotation (Placement(transformation(extent={{-10,-100},{10,-80}})));
   Modelica.Fluid.Interfaces.FluidPorts_b ports_vapore[nVapore](redeclare each package Medium = Medium)
-    "Vapour outlets (top)";
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPort "Heat exchange (at the saturation temperature)";
+    "Vapour outlets (top)"
+    annotation (Placement(transformation(extent={{-10,-40},{10,40}}, rotation=90, origin={50,90})));
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPort "Heat exchange (at the saturation temperature)"
+    annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
 
   final parameter Real phi_start(unit="1") = A*livello_start/V "Initial liquid volume fraction";
   final parameter Real x_start(unit="1") = (1 - phi_start)*Medium.dewDensity(Medium.setSat_p(p_start))
@@ -100,7 +104,12 @@ equation
   port_liquido.Xi_outflow = medium.Xi;
   port_liquido.C_outflow = fill(0, Medium.nC);
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-90,80},{90,-80}}, lineColor={0,0,0}, fillColor={170,213,255}, fillPattern=FillPattern.Solid, radius=40),
+      Rectangle(extent={{-89,-5},{89,-45}}, lineColor={0,127,255}, fillColor={0,127,255}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-89,-5},{89,-79}}, lineColor={0,127,255}, fillColor={0,127,255}, fillPattern=FillPattern.Solid, radius=38),
+      Rectangle(extent={{-90,80},{90,-80}}, lineColor={0,0,0}, radius=40),
+      Text(extent={{-150,-120},{150,-160}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>Perfectly mixed volume in thermodynamic equilibrium (states p and h of the mixture), with mass and energy
 balances. The liquid leaves from the bottom at saturation (h_l, or h if subcooled) and the vapour from the top (h_v, or h if
 superheated); the inlets give the mixture in case of reverse flow. Level = liquid volume / cross section.</p>

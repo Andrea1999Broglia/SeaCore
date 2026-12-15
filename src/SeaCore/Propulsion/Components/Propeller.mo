@@ -4,8 +4,10 @@ model Propeller "Fixed-pitch B-series propeller: torque on the shaft and thrust 
   parameter SeaCore.Propulsion.Data.Ship dn = SeaCore.Propulsion.Data.ContainerShip() "Ship data";
   parameter SI.Density rho = 1025 "Sea-water density";
 
-  Modelica.Mechanics.Rotational.Interfaces.Flange_a asse "Shaft (from the motor)";
-  Modelica.Mechanics.Translational.Interfaces.Flange_b scafo "Thrust bearing (towards the hull)";
+  Modelica.Mechanics.Rotational.Interfaces.Flange_a asse "Shaft (from the motor)"
+    annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
+  Modelica.Mechanics.Translational.Interfaces.Flange_b scafo "Thrust bearing (towards the hull)"
+    annotation (Placement(transformation(extent={{90,-10},{110,10}})));
 
   SI.AngularVelocity w = der(asse.phi) "Shaft speed";
   Real n(unit="1/s") = w/(2*Modelica.Constants.pi) "Revolutions per second";
@@ -22,4 +24,10 @@ equation
     alfaT=dn.alfaT_inversa, alfaQ=dn.alfaQ_inversa);
   asse.tau = Q;
   scafo.f = -(1 - dn.t_deduzione)*T;
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Ellipse(extent={{-18,92},{18,5}}, lineColor={0,0,0}, fillColor={214,170,70}, fillPattern=FillPattern.Solid),
+      Ellipse(extent={{-18,-5},{18,-92}}, lineColor={0,0,0}, fillColor={214,170,70}, fillPattern=FillPattern.Solid),
+      Ellipse(extent={{5,18},{92,-18}}, lineColor={0,0,0}, fillColor={214,170,70}, fillPattern=FillPattern.Solid),
+      Ellipse(extent={{-92,18},{-5,-18}}, lineColor={0,0,0}, fillColor={214,170,70}, fillPattern=FillPattern.Solid),
+      Ellipse(extent={{-18,18},{18,-18}}, lineColor={0,0,0}, fillColor={135,135,135}, fillPattern=FillPattern.Solid),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}));
 end Propeller;

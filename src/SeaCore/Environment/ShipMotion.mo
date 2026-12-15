@@ -24,9 +24,12 @@ model ShipMotion "Ship motion (roll, pitch, heave) and effective gravity; to be 
     "Natural frequency of the filter on the external signals (gives their first and second derivatives)"
     annotation (Dialog(group="External signals", enable=use_input));
 
-  Modelica.Blocks.Interfaces.RealInput rollio_in(unit="rad") if use_input "Roll angle (added to rollio0)";
-  Modelica.Blocks.Interfaces.RealInput beccheggio_in(unit="rad") if use_input "Pitch angle (added to beccheggio0)";
-  Modelica.Blocks.Interfaces.RealInput sussulto_in(unit="m/s2") if use_input "Vertical acceleration of the origin (earth frame)";
+  Modelica.Blocks.Interfaces.RealInput rollio_in(unit="rad") if use_input "Roll angle (added to rollio0)"
+    annotation (Placement(transformation(extent={{-120,50},{-100,70}})));
+  Modelica.Blocks.Interfaces.RealInput beccheggio_in(unit="rad") if use_input "Pitch angle (added to beccheggio0)"
+    annotation (Placement(transformation(extent={{-120,-10},{-100,10}})));
+  Modelica.Blocks.Interfaces.RealInput sussulto_in(unit="m/s2") if use_input "Vertical acceleration of the origin (earth frame)"
+    annotation (Placement(transformation(extent={{-120,-70},{-100,-50}})));
 
   SI.Angle phi "Roll angle";
   SI.AngularVelocity dphi "Roll rate";
@@ -95,7 +98,19 @@ equation
   w = {dphi, dtheta*cphi, -dtheta*sphi};
   dw = {ddphi, ddtheta*cphi - dtheta*sphi*dphi, -ddtheta*sphi - dtheta*cphi*dphi};
 
-  annotation (defaultComponentName="nave", defaultComponentPrefixes="inner",
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,100},{100,-100}}, lineColor={0,0,0}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Polygon(points={{-95,10},{95,10},{70,-45},{-80,-45},{-95,10}}, lineColor={0,0,0}, fillColor={60,80,120}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-82,45},{-55,10}}, lineColor={0,0,0}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-48,40},{-28,10}}, lineColor={0,0,0}, fillColor={255,127,80}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-27,40},{-7,10}}, lineColor={0,0,0}, fillColor={85,170,255}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-6,30},{14,10}}, lineColor={0,0,0}, fillColor={255,200,60}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{15,40},{35,10}}, lineColor={0,0,0}, fillColor={255,127,80}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{36,30},{56,10}}, lineColor={0,0,0}, fillColor={85,170,255}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{57,22},{77,10}}, lineColor={0,0,0}, fillColor={255,200,60}, fillPattern=FillPattern.Solid),
+      Line(points={{-100,-63},{-87.5,-47},{-75,-63},{-62.5,-47},{-50,-63},{-37.5,-47},{-25,-63},{-12.5,-47},{0,-63},{12.5,-47},{25,-63},{37.5,-47},{50,-63},{62.5,-47},{75,-63},{87.5,-47},{100,-63}}, color={0,127,255}, thickness=0.5, smooth=Smooth.Bezier),
+      Line(points={{-50,70},{0,90},{50,70}}, color={191,0,0}, thickness=0.75, smooth=Smooth.Bezier, arrow={Arrow.None,Arrow.Filled}),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    defaultComponentName="nave", defaultComponentPrefixes="inner",
     missingInnerMessage="'inner SeaCore.Environment.ShipMotion nave' is missing: add it at the top level of the model.",
     Documentation(info="<html>
 <p>Provides <code>g0</code>, <code>w</code>, <code>dw</code> to the components that declare

@@ -37,10 +37,13 @@ model Pump "Centrifugal pump: head and torque curves with the affinity laws, mec
   final parameter SI.Torque tau_nom = V_flow_nom*dp_nom/(eta_nom*w_nom) "Nominal torque";
 
   Modelica.Fluid.Interfaces.FluidPort_a port_a(redeclare package Medium = Medium, m_flow(start=m_flow_start))
-    "Suction";
+    "Suction"
+    annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
   Modelica.Fluid.Interfaces.FluidPort_b port_b(redeclare package Medium = Medium, m_flow(start=-m_flow_start))
-    "Discharge";
-  Modelica.Mechanics.Rotational.Interfaces.Flange_a flange "Shaft (towards the motor)";
+    "Discharge"
+    annotation (Placement(transformation(extent={{90,-10},{110,10}})));
+  Modelica.Mechanics.Rotational.Interfaces.Flange_a flange "Shaft (towards the motor)"
+    annotation (Placement(transformation(extent={{-10,90},{10,110}})));
 
   SI.MassFlowRate m_flow = port_a.m_flow "Flow (positive from a to b)";
   SI.Density d "Density at the suction (side a, also in reverse flow)";
@@ -86,7 +89,12 @@ equation
   port_a.C_outflow = inStream(port_b.C_outflow);
   port_b.C_outflow = inStream(port_a.C_outflow);
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,14},{100,-14}}, lineColor={0,0,0}, fillColor={0,127,255}, fillPattern=FillPattern.HorizontalCylinder),
+      Rectangle(extent={{-8,100},{8,60}}, lineColor={0,0,0}, fillColor={135,135,135}, fillPattern=FillPattern.VerticalCylinder),
+      Ellipse(extent={{-70,70},{70,-70}}, lineColor={0,0,0}, fillColor={235,240,245}, fillPattern=FillPattern.Sphere),
+      Polygon(points={{-35,45},{-35,-45},{55,0},{-35,45}}, lineColor={0,0,0}, fillColor={0,127,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>With α = w/w_nom and ν = Q/Q_nom (Q volume flow):</p>
 <pre>  dp  = dp_nom  * d/d_nom * (H0_rel*α|α| - (H0_rel - 1)*ν|ν|)
   tau = tau_nom * d/d_nom * (C0_rel*α|α| + (1 - C0_rel)*α*ν),     tau_nom = Q_nom*dp_nom/(eta_nom*w_nom)</pre>

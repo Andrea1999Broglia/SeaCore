@@ -7,10 +7,16 @@ block PressureController "Pressurizer pressure: proportional heaters and spray b
   parameter Real k_risc(unit="W/Pa") = 5 "Heaters: +500 kW per 0.1 MPa below the reference";
   parameter SI.PressureDifference banda_spray = 0.1e6 "The spray opens beyond p_rif + band";
   parameter Real k_spray(unit="1/Pa") = 5e-6 "Spray: full opening 0.2 MPa beyond the band";
-  Modelica.Blocks.Interfaces.RealInput p(unit="Pa") "Pressurizer pressure";
-  Modelica.Blocks.Interfaces.RealOutput Q_riscaldatori(unit="W");
-  Modelica.Blocks.Interfaces.RealOutput apertura_spray(unit="1");
+  Modelica.Blocks.Interfaces.RealInput p(unit="Pa") "Pressurizer pressure"
+    annotation (Placement(transformation(extent={{-120,-10},{-100,10}})));
+  Modelica.Blocks.Interfaces.RealOutput Q_riscaldatori(unit="W")
+    annotation (Placement(transformation(extent={{100,40},{120,60}})));
+  Modelica.Blocks.Interfaces.RealOutput apertura_spray(unit="1")
+    annotation (Placement(transformation(extent={{100,-60},{120,-40}})));
 equation
   Q_riscaldatori = min(Q_max, max(0, Q0 + k_risc*(p_rif - p)));
   apertura_spray = min(1, max(0, k_spray*(p - p_rif - banda_spray)));
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,-100},{100,100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{-90,40},{90,-40}}, textColor={0,0,127}, textString="PRZ p"),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}));
 end PressureController;

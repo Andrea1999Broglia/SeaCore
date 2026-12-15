@@ -39,10 +39,14 @@ model HeatExchanger "Two-fluid counter-flow (or parallel-flow) heat exchanger: t
   parameter SI.Length s_parete "Wall thickness" annotation (Dialog(group="Wall"));
   parameter SI.ThermalConductivity lambda_parete = 16 "Wall conductivity" annotation (Dialog(group="Wall"));
 
-  Modelica.Fluid.Interfaces.FluidPort_a port_a1(redeclare package Medium = Medium1) "Inlet of side 1";
-  Modelica.Fluid.Interfaces.FluidPort_b port_b1(redeclare package Medium = Medium1) "Outlet of side 1";
-  Modelica.Fluid.Interfaces.FluidPort_a port_a2(redeclare package Medium = Medium2) "Inlet of side 2";
-  Modelica.Fluid.Interfaces.FluidPort_b port_b2(redeclare package Medium = Medium2) "Outlet of side 2";
+  Modelica.Fluid.Interfaces.FluidPort_a port_a1(redeclare package Medium = Medium1) "Inlet of side 1"
+    annotation (Placement(transformation(extent={{-110,50},{-90,70}})));
+  Modelica.Fluid.Interfaces.FluidPort_b port_b1(redeclare package Medium = Medium1) "Outlet of side 1"
+    annotation (Placement(transformation(extent={{90,50},{110,70}})));
+  Modelica.Fluid.Interfaces.FluidPort_a port_a2(redeclare package Medium = Medium2) "Inlet of side 2"
+    annotation (Placement(transformation(extent={{90,-70},{110,-50}})));
+  Modelica.Fluid.Interfaces.FluidPort_b port_b2(redeclare package Medium = Medium2) "Outlet of side 2"
+    annotation (Placement(transformation(extent={{-110,-70},{-90,-50}})));
 
   SeaCore.ThermalHydraulics.Pipe lato1(redeclare package Medium = Medium1, nNodi=nNodi,
     r_a=r_a1, r_b=r_b1, L=L, A=A1, D_h=D_h1, scambio=scambio, dp_nom=dp_nom1, m_flow_nom=m_flow_nom1,
@@ -65,7 +69,14 @@ equation
     connect(lato2.heatPorts[if controcorrente then nNodi + 1 - i else i], parete.heatPorts_b[i]);
   end for;
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,100},{100,-100}}, lineColor={0,0,0}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-100,80},{100,40}}, lineColor={0,0,0}, fillColor={255,127,80}, fillPattern=FillPattern.HorizontalCylinder),
+      Rectangle(extent={{-100,20},{100,-20}}, lineColor={0,0,0}, fillColor={135,135,135}, fillPattern=FillPattern.Backward),
+      Rectangle(extent={{-100,-40},{100,-80}}, lineColor={0,0,0}, fillColor={0,127,255}, fillPattern=FillPattern.HorizontalCylinder),
+      Line(points={{-50,60},{50,60}}, color={255,255,255}, thickness=1, arrow={Arrow.None,Arrow.Filled}),
+      Line(points={{50,-60},{-50,-60}}, color={255,255,255}, thickness=1, arrow={Arrow.None,Arrow.Filled}),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>Two <code>Pipe</code> with <code>nNodi</code> volumes and convection (<code>scambio</code>, default Dittus-Boelter) and a
 <code>PlaneWall</code> with heat capacity. In counter-flow node i of side 1 is coupled to node
 nNodi+1-i of side 2. The effective gravity acts on both sides (<code>inner Environment.ShipMotion nave</code> is required).</p>

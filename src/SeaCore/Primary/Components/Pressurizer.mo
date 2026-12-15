@@ -27,9 +27,12 @@ model Pressurizer "Two-region pressurizer (liquid and vapour, not in equilibrium
   parameter Medium.AbsolutePressure p_start = 15.5e6 "Initial pressure" annotation (Dialog(tab="Initialization"));
   parameter SI.Length livello_start = H/2 "Initial liquid level" annotation (Dialog(tab="Initialization"));
 
-  Modelica.Fluid.Interfaces.FluidPort_a port_surge(redeclare package Medium = Medium) "Surge line (bottom)";
-  Modelica.Fluid.Interfaces.FluidPort_a port_spray(redeclare package Medium = Medium) "Spray (top, inflow only)";
-  Modelica.Blocks.Interfaces.RealInput Q_riscaldatori(unit="W") "Heater power (in the liquid region)";
+  Modelica.Fluid.Interfaces.FluidPort_a port_surge(redeclare package Medium = Medium) "Surge line (bottom)"
+    annotation (Placement(transformation(extent={{-10,-110},{10,-90}})));
+  Modelica.Fluid.Interfaces.FluidPort_a port_spray(redeclare package Medium = Medium) "Spray (top, inflow only)"
+    annotation (Placement(transformation(extent={{-10,90},{10,110}})));
+  Modelica.Blocks.Interfaces.RealInput Q_riscaldatori(unit="W") "Heater power (in the liquid region)"
+    annotation (Placement(transformation(extent={{-120,-70},{-100,-50}})));
 
   Medium.BaseProperties liquido(preferredMediumStates=true, p(start=p_start),
     h(start=Medium.bubbleEnthalpy(Medium.setSat_p(p_start)))) "Liquid region";
@@ -97,7 +100,18 @@ equation
   port_surge.C_outflow = fill(0, Medium.nC);
   port_spray.C_outflow = fill(0, Medium.nC);
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-50,98},{50,-98}}, lineColor={0,0,0}, fillColor={170,213,255}, fillPattern=FillPattern.Solid, radius=50),
+      Rectangle(extent={{-49,0},{49,-60}}, lineColor={0,127,255}, fillColor={0,127,255}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-49,-20},{49,-97}}, lineColor={0,127,255}, fillColor={0,127,255}, fillPattern=FillPattern.Solid, radius=48),
+      Line(points={{-20,-88},{-20,-40}}, color={191,0,0}, thickness=1),
+      Line(points={{0,-88},{0,-40}}, color={191,0,0}, thickness=1),
+      Line(points={{20,-88},{20,-40}}, color={191,0,0}, thickness=1),
+      Line(points={{0,88},{-25,55}}, color={0,127,255}, thickness=0.5),
+      Line(points={{0,88},{0,55}}, color={0,127,255}, thickness=0.5),
+      Line(points={{0,88},{25,55}}, color={0,127,255}, thickness=0.5),
+      Rectangle(extent={{-50,98},{50,-98}}, lineColor={0,0,0}, radius=50),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>Two regions at the same pressure p, each with dynamic mass and energy balances:
 the <b>liquid</b> at the bottom (surge, heaters) and the <b>vapour</b> at the top (spray, losses).
 The regions can leave saturation: the subcooled liquid of an insurge stays in the liquid and

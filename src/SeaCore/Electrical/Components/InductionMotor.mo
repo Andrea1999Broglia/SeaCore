@@ -8,10 +8,14 @@ model InductionMotor "Induction motor on the switchboard: torque proportional to
   final parameter SI.AngularVelocity w_sinc_nom = w_nom/(1 - s_nom) "Synchronous speed at nominal frequency";
   final parameter Real k(unit="N.m.s/rad") = tau_nom/(w_sinc_nom - w_nom) "Torque-slip slope";
 
-  Modelica.Electrical.Analog.Interfaces.PositivePin p "Switchboard";
-  Modelica.Electrical.Analog.Interfaces.NegativePin n;
-  Modelica.Mechanics.Rotational.Interfaces.Flange_b flange "Shaft (towards the pump)";
-  Modelica.Blocks.Interfaces.BooleanInput acceso "Breaker closed";
+  Modelica.Electrical.Analog.Interfaces.PositivePin p "Switchboard"
+    annotation (Placement(transformation(extent={{-10,90},{10,110}})));
+  Modelica.Electrical.Analog.Interfaces.NegativePin n
+    annotation (Placement(transformation(extent={{-10,-110},{10,-90}})));
+  Modelica.Mechanics.Rotational.Interfaces.Flange_b flange "Shaft (towards the pump)"
+    annotation (Placement(transformation(extent={{90,-10},{110,10}})));
+  Modelica.Blocks.Interfaces.BooleanInput acceso "Breaker closed"
+    annotation (Placement(transformation(extent={{-120,-10},{-100,10}})));
 
   SI.Voltage v = p.v - n.v "Switchboard voltage";
   SI.AngularVelocity w_sinc = w_sinc_nom*v/dr.V_nom "Synchronous speed (proportional to the frequency)";
@@ -25,7 +29,12 @@ equation
   p.i = P_el*v/(v^2 + 100^2);
   p.i + n.i = 0;
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Line(points={{80,0},{100,0}}, color={135,135,135}, thickness=3),
+      Line(points={{0,80},{0,100}}, color={0,0,255}, thickness=0.5),
+      Line(points={{0,-80},{0,-100}}, color={0,0,255}, thickness=0.5),
+      Ellipse(extent={{-80,80},{80,-80}}, lineColor={0,0,0}, fillColor={255,255,220}, fillPattern=FillPattern.Solid),
+      Text(extent={{-60,45},{60,-45}}, textColor={0,0,0}, textString="M", textStyle={TextStyle.Bold})}),
+    Documentation(info="<html>
 <p>As <code>Primary.Components.SimpleInductionMotor</code>, but connected to the switchboard: the synchronous speed
 follows the frequency (here proportional to the equivalent voltage) and the air-gap power tau w_sinc is absorbed from the
 switchboard. The rotor losses (tau (w_sinc - w)) are included; iron and stator losses are not.</p>

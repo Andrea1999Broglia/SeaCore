@@ -12,12 +12,17 @@ block ProtectionsIPWR
   parameter Boolean usaInibizione = false
     "true: input inibito[k] that excludes the low superheat of module k (TG k tripped: steam only to the bypass)"
     annotation (Evaluate=true);
-  Modelica.Blocks.Interfaces.RealInput p_prz(unit="Pa");
-  Modelica.Blocks.Interfaces.RealInput surriscaldamento_gv[2](each unit="K");
-  Modelica.Blocks.Interfaces.BooleanInput scatto_turbine "Trip of all turbines";
+  Modelica.Blocks.Interfaces.RealInput p_prz(unit="Pa")
+    annotation (Placement(transformation(extent={{-120,65},{-100,85}})));
+  Modelica.Blocks.Interfaces.RealInput surriscaldamento_gv[2](each unit="K")
+    annotation (Placement(transformation(extent={{-120,15},{-100,35}})));
+  Modelica.Blocks.Interfaces.BooleanInput scatto_turbine "Trip of all turbines"
+    annotation (Placement(transformation(extent={{-120,-35},{-100,-15}})));
   Modelica.Blocks.Interfaces.BooleanInput inibito[2] if usaInibizione
-    "Low superheat of module k inhibited (its TG has tripped)";
-  Modelica.Blocks.Interfaces.BooleanOutput scram "Scram request (stays active)";
+    "Low superheat of module k inhibited (its TG has tripped)"
+    annotation (Placement(transformation(extent={{-120,-85},{-100,-65}})));
+  Modelica.Blocks.Interfaces.BooleanOutput scram "Scram request (stays active)"
+    annotation (Placement(transformation(extent={{100,-10},{120,10}})));
   discrete Integer causa(start=0, fixed=true)
     "0 none, 1 low p, 2 high p, 3 low superheat, 4 turbine trip";
   discrete SI.Time t_intervento(start=-1, fixed=true);
@@ -47,7 +52,10 @@ equation
     t_intervento = time;
   end when;
   scram = causa > 0;
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,-100},{100,100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{-90,40},{90,-40}}, textColor={0,0,127}, textString="Scram"),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>The low superheat protects the turbines from wet steam. With <code>usaInibizione=true</code> it does not act
 on the module whose TG has tripped: the steam goes only to the bypass to the condenser, and after the trip the pressure rises
 to the bypass band (6.2-6.7 MPa, saturation up to 284 °C) with the primary at 280-310 °C, so the superheat

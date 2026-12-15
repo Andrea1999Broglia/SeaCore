@@ -16,14 +16,21 @@ model PropulsionMotor "Electric propulsion motor with converter: speed control, 
     annotation (Evaluate=true);
   final parameter SI.Torque tau_max = dn.tau_max_rel*dn.tau_nom "Maximum torque";
 
-  Modelica.Electrical.Analog.Interfaces.PositivePin p "Switchboard";
-  Modelica.Electrical.Analog.Interfaces.NegativePin n;
-  Modelica.Mechanics.Rotational.Interfaces.Flange_b asse "Shaft (towards the propeller)";
-  Modelica.Blocks.Interfaces.RealInput w_rif(unit="rad/s") "Requested speed (negative: astern)";
-  Modelica.Blocks.Interfaces.RealInput limite(unit="1") if use_limite "Fraction of the maximum power allowed (0..1)";
-  Modelica.Blocks.Interfaces.RealInput tau_rif(unit="N.m") if use_tau_rif "Torque request of the master motor";
+  Modelica.Electrical.Analog.Interfaces.PositivePin p "Switchboard"
+    annotation (Placement(transformation(extent={{-110,40},{-90,60}})));
+  Modelica.Electrical.Analog.Interfaces.NegativePin n
+    annotation (Placement(transformation(extent={{-110,-60},{-90,-40}})));
+  Modelica.Mechanics.Rotational.Interfaces.Flange_b asse "Shaft (towards the propeller)"
+    annotation (Placement(transformation(extent={{90,-10},{110,10}})));
+  Modelica.Blocks.Interfaces.RealInput w_rif(unit="rad/s") "Requested speed (negative: astern)"
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=-90, origin={-60,110})));
+  Modelica.Blocks.Interfaces.RealInput limite(unit="1") if use_limite "Fraction of the maximum power allowed (0..1)"
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=-90, origin={0,110})));
+  Modelica.Blocks.Interfaces.RealInput tau_rif(unit="N.m") if use_tau_rif "Torque request of the master motor"
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=-90, origin={40,110})));
   Modelica.Blocks.Interfaces.RealOutput tau_richiesta(unit="N.m") = tau_u
-    "Torque request before the limit (to a follower motor on the same shaft)";
+    "Torque request before the limit (to a follower motor on the same shaft)"
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=90, origin={80,110})));
 
   SI.AngularVelocity w = der(asse.phi) "Shaft speed";
   SI.Torque tau "Driving torque";
@@ -73,7 +80,13 @@ equation
   p.i = P_el*v/(v^2 + 100^2);
   p.i + n.i = 0;
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,75},{-40,-75}}, lineColor={0,0,0}, fillColor={230,230,250}, fillPattern=FillPattern.Solid),
+      Line(points={{-100,-75},{-40,75}}, color={0,0,0}, thickness=0.5),
+      Line(points={{80,0},{100,0}}, color={135,135,135}, thickness=3),
+      Ellipse(extent={{-40,60},{80,-60}}, lineColor={0,0,0}, fillColor={0,128,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{-15,35},{55,-35}}, textColor={255,255,255}, textString="M", textStyle={TextStyle.Bold}),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>Direct-drive motor fed by a frequency converter: PI speed controller with back-calculation
 anti-windup (constant Ti/2),
 torque limited by tau_max and by P_motore/|w|. With two motors in tandem on one shaft (ContainerShip) the second

@@ -11,19 +11,29 @@ model TurbineLine "Steam line of a turbogenerator: admission, HP, moisture separ
     else Medium.dewEnthalpy(Medium.setSat_p(ds.p_vapore))
     "Steam at the SGs: saturated (reference) or superheated by ds.surriscaldamento (iPWR)";
 
-  Modelica.Fluid.Interfaces.FluidPort_a port_vapore(redeclare package Medium = Medium) "Steam from the SGs";
-  Modelica.Fluid.Interfaces.FluidPort_b port_condensa(redeclare package Medium = Medium) "Condensate from the hotwell";
+  Modelica.Fluid.Interfaces.FluidPort_a port_vapore(redeclare package Medium = Medium) "Steam from the SGs"
+    annotation (Placement(transformation(extent={{-110,50},{-90,70}})));
+  Modelica.Fluid.Interfaces.FluidPort_b port_condensa(redeclare package Medium = Medium) "Condensate from the hotwell"
+    annotation (Placement(transformation(extent={{50,-110},{70,-90}})));
   Modelica.Fluid.Interfaces.FluidPort_b port_drenaggio(redeclare package Medium = Medium)
-    "Drain of the moisture separator (trap: imposed flow, downstream pressure)";
+    "Drain of the moisture separator (trap: imposed flow, downstream pressure)"
+    annotation (Placement(transformation(extent={{-70,-110},{-50,-90}})));
   Modelica.Fluid.Interfaces.FluidPort_b port_spillamento_pre(redeclare package Medium = Medium)
-    "Steam extracted at the HP exhaust, to the feedwater heater";
+    "Steam extracted at the HP exhaust, to the feedwater heater"
+    annotation (Placement(transformation(extent={{-30,-110},{-10,-90}})));
   Modelica.Fluid.Interfaces.FluidPort_b port_spillamento_dea(redeclare package Medium = Medium)
-    "Steam extracted between the LP sections, to the deaerator";
-  Modelica.Mechanics.Rotational.Interfaces.Flange_b flange "Shaft (towards the generator)";
-  Modelica.Blocks.Interfaces.RealInput apertura(unit="1") "Opening of the admission valve";
-  Modelica.Blocks.Interfaces.RealInput apertura_bypass(unit="1") "Opening of the bypass to the condenser";
-  Modelica.Blocks.Interfaces.RealInput m_mare(unit="kg/s") "Sea-water flow to the condenser";
-  Modelica.Blocks.Interfaces.RealInput T_mare(unit="K") "Sea temperature";
+    "Steam extracted between the LP sections, to the deaerator"
+    annotation (Placement(transformation(extent={{10,-110},{30,-90}})));
+  Modelica.Mechanics.Rotational.Interfaces.Flange_b flange "Shaft (towards the generator)"
+    annotation (Placement(transformation(extent={{90,-10},{110,10}})));
+  Modelica.Blocks.Interfaces.RealInput apertura(unit="1") "Opening of the admission valve"
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=-90, origin={-60,110})));
+  Modelica.Blocks.Interfaces.RealInput apertura_bypass(unit="1") "Opening of the bypass to the condenser"
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=-90, origin={-20,110})));
+  Modelica.Blocks.Interfaces.RealInput m_mare(unit="kg/s") "Sea-water flow to the condenser"
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=-90, origin={30,110})));
+  Modelica.Blocks.Interfaces.RealInput T_mare(unit="K") "Sea temperature"
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=-90, origin={70,110})));
 
   Modelica.Fluid.Valves.ValveCompressible valvola(redeclare package Medium = Medium,
     CvData=Modelica.Fluid.Types.CvTypes.Kv, Kv=ds.Kv_ammissione, p_nominal=ds.p_vapore,
@@ -93,7 +103,17 @@ equation
   connect(bp1.flange, flange);
   connect(bp2.flange, flange);
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,100},{100,-100}}, lineColor={0,0,0}, fillColor={250,250,250}, fillPattern=FillPattern.Solid),
+      Line(points={{-100,60},{-80,60},{-80,25}}, color={191,0,0}, thickness=1),
+      Line(points={{-85,0},{100,0}}, color={135,135,135}, thickness=2),
+      Polygon(points={{-80,14},{-25,34},{-25,-34},{-80,-14},{-80,14}}, lineColor={0,0,0}, fillColor={192,192,192}, fillPattern=FillPattern.Solid),
+      Polygon(points={{5,18},{60,48},{60,-48},{5,-18},{5,18}}, lineColor={0,0,0}, fillColor={192,192,192}, fillPattern=FillPattern.Solid),
+      Line(points={{-25,34},{-10,34},{-10,18},{5,18}}, color={128,128,255}, thickness=1),
+      Rectangle(extent={{10,-62},{85,-88}}, lineColor={0,0,0}, fillColor={85,170,255}, fillPattern=FillPattern.Solid, radius=8),
+      Line(points={{60,-48},{60,-62}}, color={128,128,255}, thickness=1),
+      Line(points={{20,-80},{26.875,-70},{33.75,-80},{40.625,-70},{47.5,-80},{54.375,-70},{61.25,-80},{68.125,-70},{75,-80}}, color={255,255,255}, thickness=0.5, smooth=Smooth.Bezier),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>Admission valve → chest → HP section (Stodola, Baumann) → moisture separator (drain with trap,
 dry steam to the LP and to the feedwater heater) → first LP section → crossover with the extraction to the deaerator →
 second LP section → sea-water-cooled condenser. The three sections are on the same shaft.

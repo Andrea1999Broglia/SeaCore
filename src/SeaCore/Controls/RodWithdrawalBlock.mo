@@ -7,10 +7,14 @@ block RodWithdrawalBlock
   parameter Real n_max(unit="1") = 0.15 "Upper bound of the active power range (15 % of full power)";
   parameter Modelica.Units.SI.Time T_filtro = 2
     "Time constant of the start-up rate channel (first-order lag; rate modules of PWR nuclear instrumentation: at least 2 s)";
-  Modelica.Blocks.Interfaces.RealInput n(unit="1") "Relative fission power";
-  Modelica.Blocks.Interfaces.RealInput z(unit="1") "Present rod withdrawal";
-  Modelica.Blocks.Interfaces.RealInput z_cmd_in(unit="1") "Withdrawal commanded by the rod controller";
-  Modelica.Blocks.Interfaces.RealOutput z_cmd(unit="1") "Withdrawal commanded to the rod drive";
+  Modelica.Blocks.Interfaces.RealInput n(unit="1") "Relative fission power"
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=-90, origin={-40,110})));
+  Modelica.Blocks.Interfaces.RealInput z(unit="1") "Present rod withdrawal"
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=-90, origin={40,110})));
+  Modelica.Blocks.Interfaces.RealInput z_cmd_in(unit="1") "Withdrawal commanded by the rod controller"
+    annotation (Placement(transformation(extent={{-120,-10},{-100,10}})));
+  Modelica.Blocks.Interfaces.RealOutput z_cmd(unit="1") "Withdrawal commanded to the rod drive"
+    annotation (Placement(transformation(extent={{100,-10},{120,10}})));
   Real sur(unit="1/min") = 60/log(10)*der(n)/max(n, n_min) "Instantaneous start-up rate (decades per minute)";
   Real sur_misurato(unit="1/min", start=0, fixed=true) "Start-up rate seen by the channel (filtered), used by the prohibit";
   Boolean blocco(start=false, fixed=true) "Withdrawal prohibited";
@@ -18,7 +22,10 @@ equation
   T_filtro*der(sur_misurato) = sur - sur_misurato;
   blocco = n > n_min and n < n_max and (sur_misurato > sur_max or pre(blocco) and sur_misurato > sur_rilascio);
   z_cmd = if blocco then min(z_cmd_in, z) else z_cmd_in;
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,-100},{100,100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{-90,40},{90,-40}}, textColor={0,0,127}, textString="Rod block"),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>Regulating-rod withdrawal prohibit on high start-up rate, as in the Palisades PWR (REF-105: UFSAR Chapter 7,
 Table 7-2 \"Regulating rods withdrawal interlocks\", high start-up rate between 10<sup>-4</sup> % and 15 % of full
 power; Table 7-3, rate-of-change-of-power pretrip and rod withdrawal prohibit at 1.5 decades per minute, bypassed

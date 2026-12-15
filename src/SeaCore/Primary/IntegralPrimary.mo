@@ -34,14 +34,21 @@ model IntegralPrimary
 
   // Interfaces
   Modelica.Blocks.Interfaces.BooleanInput pompa_accesa[dp.nPompe]
-    "Power supply of the pumps (the first nPompe/2 in sector 1, the others in sector 2)";
-  Modelica.Blocks.Interfaces.RealInput z_cmd(unit="1") "Commanded rod withdrawal";
-  Modelica.Blocks.Interfaces.BooleanInput scram_manuale "Manual scram";
+    "Power supply of the pumps (the first nPompe/2 in sector 1, the others in sector 2)"
+    annotation (Placement(transformation(extent={{-120,-90},{-100,-70}})));
+  Modelica.Blocks.Interfaces.RealInput z_cmd(unit="1") "Commanded rod withdrawal"
+    annotation (Placement(transformation(extent={{-120,-10},{-100,10}})));
+  Modelica.Blocks.Interfaces.BooleanInput scram_manuale "Manual scram"
+    annotation (Placement(transformation(extent={{-120,-50},{-100,-30}})));
   Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPorts_gv1[nGV]
-    "Shell of SG module 1: node 1 at the top (primary inlet), node nGV at the bottom";
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPorts_gv2[nGV] "Shell of SG module 2 (as module 1)";
-  Modelica.Blocks.Interfaces.RealInput Q_riscaldatori(unit="W") "Pressurizer heaters";
-  Modelica.Blocks.Interfaces.RealInput apertura_spray(unit="1") "Opening of the spray valve (0..1)";
+    "Shell of SG module 1: node 1 at the top (primary inlet), node nGV at the bottom"
+    annotation (Placement(transformation(extent={{90,30},{110,50}})));
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPorts_gv2[nGV] "Shell of SG module 2 (as module 1)"
+    annotation (Placement(transformation(extent={{90,-50},{110,-30}})));
+  Modelica.Blocks.Interfaces.RealInput Q_riscaldatori(unit="W") "Pressurizer heaters"
+    annotation (Placement(transformation(extent={{-120,70},{-100,90}})));
+  Modelica.Blocks.Interfaces.RealInput apertura_spray(unit="1") "Opening of the spray valve (0..1)"
+    annotation (Placement(transformation(extent={{-120,30},{-100,50}})));
 
   // Vessel: lower plenum -> core -> chimney -> upper plenum
   SeaCore.ThermalHydraulics.Volume plenumInf(redeclare package Medium = Medium, nPorts=2,
@@ -153,7 +160,23 @@ equation
   connect(z_cmd, nocciolo.z_cmd);
   connect(scram_manuale, nocciolo.scram_manuale);
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-80,98},{80,-98}}, lineColor={0,0,0}, fillColor={135,135,135}, fillPattern=FillPattern.Solid, radius=70),
+      Rectangle(extent={{-72,92},{72,-92}}, lineColor={0,0,0}, fillColor={225,238,255}, fillPattern=FillPattern.Solid, radius=64),
+      Rectangle(extent={{-40,88},{40,64}}, lineColor={0,0,0}, fillColor={170,213,255}, fillPattern=FillPattern.Solid, radius=12),
+      Line(points={{-38,74},{38,74}}, color={0,127,255}, thickness=0.5),
+      Line(points={{-34,-30},{-22,0},{-22,52}}, color={0,0,0}, thickness=0.5),
+      Line(points={{34,-30},{22,0},{22,52}}, color={0,0,0}, thickness=0.5),
+      Line(points={{-66,-10},{-28,-5.33333},{-28,-0.666667},{-66,4},{-66,8.66667},{-28,13.3333},{-28,18},{-66,22.6667},{-66,27.3333},{-28,32},{-28,36.6667},{-66,41.3333},{-66,46}}, color={191,0,0}, thickness=0.75),
+      Line(points={{28,-10},{66,-5.33333},{66,-0.666667},{28,4},{28,8.66667},{66,13.3333},{66,18},{28,22.6667},{28,27.3333},{66,32},{66,36.6667},{28,41.3333},{28,46}}, color={191,0,0}, thickness=0.75),
+      Rectangle(extent={{-34,-30},{34,-78}}, lineColor={0,0,0}, fillColor={255,235,200}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-29,-32},{-23,-76}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-15,-32},{-9,-76}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-1,-32},{5,-76}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{13,-32},{19,-76}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{24,-32},{30,-76}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid),
+      Line(points={{0,-24},{0,48}}, color={191,0,0}, thickness=1, arrow={Arrow.None,Arrow.Filled}),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>Integral PWR: the whole primary in one vessel, without legs. Path: lower plenum → core → chimney →
 upper plenum → shell side of the two once-through SG modules (sectors at y = ±y_gv, primary flowing downwards,
 in counter-flow with the secondary in the tubes) → suction → canned-motor pumps (nPompe/2 per sector, in

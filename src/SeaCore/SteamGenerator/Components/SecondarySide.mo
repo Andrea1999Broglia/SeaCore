@@ -25,9 +25,12 @@ model SecondarySide "Recirculating secondary side (Åström-Bell): riser, dome, 
   final parameter SI.Volume V_t = d.V_riser + d.V_downcomer + d.V_duomo "Total volume of the secondary side";
   final parameter SI.Area A_i = d.A_esterna/n "Outer area of the tubes per heat port";
 
-  Modelica.Fluid.Interfaces.FluidPort_a port_alimento(redeclare package Medium = Medium) "Feedwater";
-  Modelica.Fluid.Interfaces.FluidPort_b port_vapore(redeclare package Medium = Medium) "Saturated steam (outlet of the dryers)";
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPorts[n] "Outer face of the tube wall";
+  Modelica.Fluid.Interfaces.FluidPort_a port_alimento(redeclare package Medium = Medium) "Feedwater"
+    annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
+  Modelica.Fluid.Interfaces.FluidPort_b port_vapore(redeclare package Medium = Medium) "Saturated steam (outlet of the dryers)"
+    annotation (Placement(transformation(extent={{-10,90},{10,110}})));
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPorts[n] "Outer face of the tube wall"
+    annotation (Placement(transformation(extent={{-10,-110},{10,-90}})));
 
   // States
   SI.AbsolutePressure p(start=p_start, stateSelect=StateSelect.prefer) "Steam pressure";
@@ -138,7 +141,13 @@ equation
   port_vapore.C_outflow = fill(0, Medium.nC);
   port_alimento.C_outflow = fill(0, Medium.nC);
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Line(points={{0,-100},{0,100}}, color={0,127,255}, thickness=1),
+      Rectangle(extent={{-90,80},{90,-80}}, lineColor={0,0,0}, fillColor={170,213,255}, fillPattern=FillPattern.Solid, radius=40),
+      Rectangle(extent={{-89,-5},{89,-45}}, lineColor={0,127,255}, fillColor={0,127,255}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-89,-5},{89,-79}}, lineColor={0,127,255}, fillColor={0,127,255}, fillPattern=FillPattern.Solid, radius=38),
+      Rectangle(extent={{-90,80},{90,-80}}, lineColor={0,0,0}, radius=40),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>Model of Åström and Bell (<i>Drum-boiler dynamics</i>, Automatica 36, 2000) applied to the secondary side of a
 recirculating U-tube SG. States: pressure p, total water volume V_wt, riser outlet quality x, steam volume
 below the free surface of the dome V_sd. Liquid and steam are saturated; the riser has a quality linear along the height.</p>

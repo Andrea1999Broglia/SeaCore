@@ -14,11 +14,16 @@ model PRHRS
   final parameter SI.Position r_hx_alto[3] = {r_vapore[1], r_vapore[2], d.z_hx_alto};
   final parameter SI.Position r_hx_basso[3] = {r_vapore[1], r_vapore[2], d.z_hx_basso};
 
-  Modelica.Blocks.Interfaces.BooleanInput attivo "PRHRS signal (scram): opens the valves after d.t_ritardo";
-  Modelica.Blocks.Interfaces.BooleanOutput aperto "PRHRS valves open (main steam and feedwater to be isolated)";
-  Modelica.Blocks.Interfaces.RealOutput M_circuito(unit="kg") "Water mass in the PRHRS circuit";
-  Modelica.Fluid.Interfaces.FluidPort_a port_vapore(redeclare package Medium = Medium) "From the SG (steam outlet)";
-  Modelica.Fluid.Interfaces.FluidPort_b port_ritorno(redeclare package Medium = Medium) "To the SG (feedwater inlet)";
+  Modelica.Blocks.Interfaces.BooleanInput attivo "PRHRS signal (scram): opens the valves after d.t_ritardo"
+    annotation (Placement(transformation(extent={{-120,-10},{-100,10}})));
+  Modelica.Blocks.Interfaces.BooleanOutput aperto "PRHRS valves open (main steam and feedwater to be isolated)"
+    annotation (Placement(transformation(extent={{100,30},{120,50}})));
+  Modelica.Blocks.Interfaces.RealOutput M_circuito(unit="kg") "Water mass in the PRHRS circuit"
+    annotation (Placement(transformation(extent={{100,-10},{120,10}})));
+  Modelica.Fluid.Interfaces.FluidPort_a port_vapore(redeclare package Medium = Medium) "From the SG (steam outlet)"
+    annotation (Placement(transformation(extent={{-10,90},{10,110}})));
+  Modelica.Fluid.Interfaces.FluidPort_b port_ritorno(redeclare package Medium = Medium) "To the SG (feedwater inlet)"
+    annotation (Placement(transformation(extent={{90,-70},{110,-50}})));
 
   // Circuit: in normal service stagnant steam up to the heat exchanger, cold condensate in the exchanger and in the return
   // up to the closed valve (stagnant branches: relative pressures and regularisation at 0.1 of the design flow)
@@ -78,7 +83,12 @@ equation
     connect(scambiatore.heatPorts[i], pareteVasca[i].port_a);
     connect(pareteVasca[i].port_b, vasca.port);
   end for;
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Line(points={{0,60},{0,100}}, color={191,0,0}, thickness=1),
+      Rectangle(extent={{-90,60},{90,-90}}, lineColor={0,0,0}, fillColor={85,170,255}, fillPattern=FillPattern.Solid),
+      Line(points={{-90,52},{-75,68},{-60,52},{-45,68},{-30,52},{-15,68},{0,52},{15,68},{30,52},{45,68},{60,52},{75,68},{90,52}}, color={0,127,255}, thickness=0.5, smooth=Smooth.Bezier),
+      Line(points={{-50,-70},{50,-60.8333},{50,-51.6667},{-50,-42.5},{-50,-33.3333},{50,-24.1667},{50,-15},{-50,-5.83333},{-50,3.33333},{50,12.5},{50,21.6667},{-50,30.8333},{-50,40}}, color={191,0,0}, thickness=1),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>One train of the SMART PRHRS (docs/REFERENCES.md REF-30, REF-31): on scram the PRHRS valves open (here
 <code>d.t_ritardo</code> after the signal) while main steam and feedwater are isolated by the model that uses it; the
 secondary side of the SG becomes a closed circuit in natural circulation: the steam rises in <code>lineaVapore</code>

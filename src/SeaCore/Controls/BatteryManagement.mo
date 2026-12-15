@@ -11,10 +11,14 @@ block BatteryManagement
   parameter SI.Power P_ricarica_max = 3e6 "Maximum power for the restoration of the state of charge";
   parameter SI.Time T_antiwindup = 1 "Time constant with which the load of the TGs takes what the battery cannot give or take";
 
-  Modelica.Blocks.Interfaces.RealInput P_carichi(unit="W") "Switchboard load to level (propulsion, hotel, auxiliaries)";
-  Modelica.Blocks.Interfaces.RealInput SOC(unit="1") "State of charge of the battery";
-  Modelica.Blocks.Interfaces.RealInput P_rete(unit="W") "Power actually given by the battery";
-  Modelica.Blocks.Interfaces.RealOutput P_rif(unit="W") "Power requested to the battery (positive in discharge)";
+  Modelica.Blocks.Interfaces.RealInput P_carichi(unit="W") "Switchboard load to level (propulsion, hotel, auxiliaries)"
+    annotation (Placement(transformation(extent={{-120,-70},{-100,-50}})));
+  Modelica.Blocks.Interfaces.RealInput SOC(unit="1") "State of charge of the battery"
+    annotation (Placement(transformation(extent={{-120,-10},{-100,10}})));
+  Modelica.Blocks.Interfaces.RealInput P_rete(unit="W") "Power actually given by the battery"
+    annotation (Placement(transformation(extent={{-120,50},{-100,70}})));
+  Modelica.Blocks.Interfaces.RealOutput P_rif(unit="W") "Power requested to the battery (positive in discharge)"
+    annotation (Placement(transformation(extent={{100,-10},{120,10}})));
 
   SI.Power P_misurato(start=0) "Measured switchboard load";
   SI.Power P_TG(start=0) "Load assigned to the TGs";
@@ -28,7 +32,10 @@ equation
   der(P_TG) = min(dP_max, max(-dP_max, (P_misurato + P_ricarica - P_TG)/T_inseguimento))
     + (P_misurato - P_rete - P_TG)/T_antiwindup;
   P_rif = P_misurato - P_TG;
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,-100},{100,100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{-90,40},{90,-40}}, textColor={0,0,127}, textString="Levelling"),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>The load assigned to the TGs, <code>P_TG</code>, follows the measured switchboard load (plus the power that
 restores the state of charge) with time constant <code>T_inseguimento</code>, but no faster than
 <code>dP_max</code>; the battery is asked the difference. When the battery is at its rating or at a limit of the state

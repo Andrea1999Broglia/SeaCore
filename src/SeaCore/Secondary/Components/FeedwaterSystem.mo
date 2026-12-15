@@ -11,13 +11,19 @@ model FeedwaterSystem "Condensate and feedwater: extraction pump, deaerator, fee
   parameter Real k_portata(unit="1") = 1 "Gain of the flow PI (opening per relative flow error)";
   parameter Modelica.Units.SI.Time Ti_portata = 5 "Integral time of the flow PI";
 
-  Modelica.Fluid.Interfaces.FluidPort_a port_condensa(redeclare package Medium = Medium) "From the hotwell";
+  Modelica.Fluid.Interfaces.FluidPort_a port_condensa(redeclare package Medium = Medium) "From the hotwell"
+    annotation (Placement(transformation(extent={{50,90},{70,110}})));
   Modelica.Fluid.Interfaces.FluidPorts_a ports_drenaggi[1](redeclare each package Medium = Medium)
-    "Drains to the deaerator (moisture separator)";
-  Modelica.Fluid.Interfaces.FluidPort_a port_spillamento_dea(redeclare package Medium = Medium) "Steam to the deaerator";
-  Modelica.Fluid.Interfaces.FluidPort_a port_spillamento_pre(redeclare package Medium = Medium) "Steam to the feedwater heater";
-  Modelica.Fluid.Interfaces.FluidPort_b port_alimento(redeclare package Medium = Medium) "Feedwater to the SGs";
-  Modelica.Blocks.Interfaces.RealInput portata_richiesta(unit="kg/s") "Requested feedwater flow";
+    "Drains to the deaerator (moisture separator)"
+    annotation (Placement(transformation(extent={{-5,-20},{5,20}}, rotation=90, origin={-60,100})));
+  Modelica.Fluid.Interfaces.FluidPort_a port_spillamento_dea(redeclare package Medium = Medium) "Steam to the deaerator"
+    annotation (Placement(transformation(extent={{10,90},{30,110}})));
+  Modelica.Fluid.Interfaces.FluidPort_a port_spillamento_pre(redeclare package Medium = Medium) "Steam to the feedwater heater"
+    annotation (Placement(transformation(extent={{-30,90},{-10,110}})));
+  Modelica.Fluid.Interfaces.FluidPort_b port_alimento(redeclare package Medium = Medium) "Feedwater to the SGs"
+    annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
+  Modelica.Blocks.Interfaces.RealInput portata_richiesta(unit="kg/s") "Requested feedwater flow"
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=180, origin={110,0})));
 
   // Condensate
   SeaCore.ThermalHydraulics.Pump pompaCondensa(redeclare package Medium = Medium, m_flow_nom=ds.m_BP2,
@@ -89,7 +95,17 @@ equation
   connect(portataMisurataRel.y, pidAlimento.u_m);
   connect(pidAlimento.y, valvolaAlimento.opening);
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,100},{100,-100}}, lineColor={0,0,0}, fillColor={250,250,250}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-45,65},{55,25}}, lineColor={0,0,0}, fillColor={170,213,255}, fillPattern=FillPattern.Solid, radius=15),
+      Rectangle(extent={{-44,45},{54,26}}, lineColor={0,127,255}, fillColor={0,127,255}, fillPattern=FillPattern.Solid, radius=12),
+      Line(points={{60,100},{60,80},{80,80},{80,45},{55,45}}, color={0,127,255}, thickness=1),
+      Line(points={{5,25},{5,-50},{-85,-50},{-85,0},{-100,0}}, color={0,127,255}, thickness=1),
+      Ellipse(extent={{-11,-34},{21,-66}}, lineColor={0,0,0}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Polygon(points={{-11,-50},{10,-38},{10,-62},{-11,-50}}, lineColor={0,0,0}, fillColor={85,170,255}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-72,-28},{-28,-72}}, lineColor={0,0,0}, fillColor={255,225,210}, fillPattern=FillPattern.Solid),
+      Line(points={{-66,-66},{-34,-62},{-34,-58},{-66,-54},{-66,-50},{-34,-46},{-34,-42},{-66,-38},{-66,-34}}, color={0,127,255}, thickness=0.75),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>Hotwell → extraction pump → condensate valve (deaerator level) → deaerator (it also receives the
 LP extraction, the separator drain and the heater drain) → feed pump → heater tubes
 (shell heated by the steam at the HP exhaust) → feedwater valve (requested flow) → SG.</p>

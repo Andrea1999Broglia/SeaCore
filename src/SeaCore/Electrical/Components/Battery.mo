@@ -11,11 +11,16 @@ model Battery
   parameter Real dSOC(unit="1") = 0.05 "Band of state of charge over which the power is reduced to zero at the limits";
   parameter Real eta(unit="1") = 0.95 "Efficiency of cells and converter in each direction (round trip eta^2)";
 
-  Modelica.Electrical.Analog.Interfaces.PositivePin p;
-  Modelica.Electrical.Analog.Interfaces.NegativePin n;
-  Modelica.Blocks.Interfaces.RealInput P_rif(unit="W") "Power requested to the switchboard (positive in discharge)";
-  Modelica.Blocks.Interfaces.RealOutput P_rete(unit="W") "Power given to the switchboard (positive in discharge)";
-  Modelica.Blocks.Interfaces.RealOutput SOC(unit="1", start=SOC_start, fixed=true) "State of charge";
+  Modelica.Electrical.Analog.Interfaces.PositivePin p
+    annotation (Placement(transformation(extent={{-10,90},{10,110}})));
+  Modelica.Electrical.Analog.Interfaces.NegativePin n
+    annotation (Placement(transformation(extent={{-10,-110},{10,-90}})));
+  Modelica.Blocks.Interfaces.RealInput P_rif(unit="W") "Power requested to the switchboard (positive in discharge)"
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=180, origin={110,60})));
+  Modelica.Blocks.Interfaces.RealOutput P_rete(unit="W") "Power given to the switchboard (positive in discharge)"
+    annotation (Placement(transformation(extent={{100,0},{120,20}})));
+  Modelica.Blocks.Interfaces.RealOutput SOC(unit="1", start=SOC_start, fixed=true) "State of charge"
+    annotation (Placement(transformation(extent={{100,-50},{120,-30}})));
 
   SI.Voltage v = p.v - n.v;
   SI.Power P_celle "Power taken from the cells (positive in discharge)";
@@ -28,7 +33,16 @@ equation
   E_nom*der(SOC) = -P_celle;
   p.i = -P_rete*v/(v^2 + v_small^2);
   p.i + n.i = 0;
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Line(points={{0,60},{0,100}}, color={0,0,255}, thickness=0.5),
+      Line(points={{0,-60},{0,-100}}, color={0,0,255}, thickness=0.5),
+      Rectangle(extent={{-80,60},{80,-60}}, lineColor={0,0,0}, fillColor={215,240,205}, fillPattern=FillPattern.Solid, radius=10),
+      Rectangle(extent={{-60,35},{-35,-35}}, lineColor={0,127,0}, fillColor={0,170,80}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-25,35},{0,-35}}, lineColor={0,127,0}, fillColor={0,170,80}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{10,35},{35,-35}}, lineColor={0,127,0}, fillColor={0,170,80}, fillPattern=FillPattern.Solid),
+      Line(points={{52,0},{70,0}}, color={0,0,0}, thickness=0.5),
+      Line(points={{61,9},{61,-9}}, color={0,0,0}, thickness=0.5),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>Quasi-stationary model of a battery energy storage system (cells, bidirectional converter and transformer) on the
 equivalent switchboard of <code>Electrical</code>: it injects the active power <code>P_rete</code> as a current
 i = -P v/(v<sup>2</sup> + v<sub>small</sub><sup>2</sup>), as <code>PowerLoad</code> with the opposite sign. The

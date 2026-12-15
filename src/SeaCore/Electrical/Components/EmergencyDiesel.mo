@@ -12,9 +12,12 @@ model EmergencyDiesel "Emergency diesel generator set: spinning at no load, it c
     "true: breaker always closed, droop only (at 60 Hz it delivers nothing: it takes the load when the frequency falls)"
     annotation (Evaluate=true);
 
-  Modelica.Electrical.Analog.Interfaces.PositivePin p;
-  Modelica.Electrical.Analog.Interfaces.NegativePin n;
-  Modelica.Blocks.Interfaces.BooleanInput avvio "Start command (latched)";
+  Modelica.Electrical.Analog.Interfaces.PositivePin p
+    annotation (Placement(transformation(extent={{-10,90},{10,110}})));
+  Modelica.Electrical.Analog.Interfaces.NegativePin n
+    annotation (Placement(transformation(extent={{-10,-110},{10,-90}})));
+  Modelica.Blocks.Interfaces.BooleanInput avvio "Start command (latched)"
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=180, origin={110,0})));
 
   SeaCore.Electrical.Components.Generator gen(dr=dr);
   Modelica.Mechanics.Rotational.Components.Inertia rotore(J=J, w(start=dr.w_TG, fixed=true));
@@ -39,7 +42,12 @@ equation
   connect(gen.n, n);
   interruttore.control = collegato;
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Line(points={{0,80},{0,100}}, color={0,0,255}, thickness=0.5),
+      Line(points={{0,-80},{0,-100}}, color={0,0,255}, thickness=0.5),
+      Ellipse(extent={{-80,80},{80,-80}}, lineColor={0,0,0}, fillColor={255,225,170}, fillPattern=FillPattern.Solid),
+      Text(extent={{-60,45},{60,-45}}, textColor={0,0,0}, textString="DG", textStyle={TextStyle.Bold}),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>With <code>inParallelo=true</code> the diesel stays connected to the switchboard at zero power (60 Hz) and takes the load
 by droop when the frequency falls, without a voltage gap. Otherwise it spins at no load at nominal speed; on the start command the breaker closes after
 <code>ritardo</code> (start-up and synchronisation time). Then the governor (droop plus slow integral)

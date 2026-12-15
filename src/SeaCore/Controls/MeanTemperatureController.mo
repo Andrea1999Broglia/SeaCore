@@ -22,14 +22,21 @@ block MeanTemperatureController "Control rods: PI on the mean primary temperatur
     "Temperature-equivalent gain of the power mismatch (K per unit of mismatch; usaMismatch only, A-CTL-22)";
   parameter SI.Time tau_mismatch = 60
     "Time constant of the rate compensation of the mismatch (high pass: no steady-state influence; usaMismatch only, A-CTL-22)";
-  Modelica.Blocks.Interfaces.RealInput T_media(unit="K") "Mean primary temperature (inlet + outlet)/2";
-  Modelica.Blocks.Interfaces.RealInput carico(unit="1") if programma "Turbine load (0 at no load, 1 at full load)";
-  Modelica.Blocks.Interfaces.RealInput correzione(unit="K") if usaCorrezione "Additive correction of the reference";
+  Modelica.Blocks.Interfaces.RealInput T_media(unit="K") "Mean primary temperature (inlet + outlet)/2"
+    annotation (Placement(transformation(extent={{-120,70},{-100,90}})));
+  Modelica.Blocks.Interfaces.RealInput carico(unit="1") if programma "Turbine load (0 at no load, 1 at full load)"
+    annotation (Placement(transformation(extent={{-120,6},{-100,26}})));
+  Modelica.Blocks.Interfaces.RealInput correzione(unit="K") if usaCorrezione "Additive correction of the reference"
+    annotation (Placement(transformation(extent={{-120,38},{-100,58}})));
   Modelica.Blocks.Interfaces.RealInput z_applicato(unit="1") if usaAntiWindup
-    "Withdrawal actually commanded to the rod drive (after the withdrawal prohibit; z_cmd if nothing limits it)";
-  Modelica.Blocks.Interfaces.RealInput vapore(unit="1") if usaMismatch "Total steam flow / nominal (load demand)";
-  Modelica.Blocks.Interfaces.RealInput potenza(unit="1") if usaMismatch "Reactor power / nominal (neutron flux)";
-  Modelica.Blocks.Interfaces.RealOutput z_cmd(unit="1") "Commanded rod withdrawal";
+    "Withdrawal actually commanded to the rod drive (after the withdrawal prohibit; z_cmd if nothing limits it)"
+    annotation (Placement(transformation(extent={{-120,-90},{-100,-70}})));
+  Modelica.Blocks.Interfaces.RealInput vapore(unit="1") if usaMismatch "Total steam flow / nominal (load demand)"
+    annotation (Placement(transformation(extent={{-120,-26},{-100,-6}})));
+  Modelica.Blocks.Interfaces.RealInput potenza(unit="1") if usaMismatch "Reactor power / nominal (neutron flux)"
+    annotation (Placement(transformation(extent={{-120,-58},{-100,-38}})));
+  Modelica.Blocks.Interfaces.RealOutput z_cmd(unit="1") "Commanded rod withdrawal"
+    annotation (Placement(transformation(extent={{100,-10},{120,10}})));
   Modelica.Blocks.Continuous.LimPID pid(controllerType=Modelica.Blocks.Types.SimpleController.PI, k=k, Ti=Ti,
     yMax=1, yMin=0, initType=Modelica.Blocks.Types.Init.InitialOutput, y_start=z_start);
   SeaCore.Controls.PIAntiWindup aw(k=k, Ti=Ti, T_t=T_t, yMax=1, yMin=0, y_start=z_start) if usaAntiWindup
@@ -71,7 +78,10 @@ equation
   else
     connect(pid.y, z_cmd);
   end if;
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,-100},{100,100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{-90,40},{90,-40}}, textColor={0,0,127}, textString="T mean"),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>Mean temperature above the reference: the rods go in (z decreases). The rod speed is limited by the
 core (<code>ControlRods</code>).</p>
 <p>With <code>usaAntiWindup=true</code> the PI is <code>PIAntiWindup</code>: its integral follows the command actually

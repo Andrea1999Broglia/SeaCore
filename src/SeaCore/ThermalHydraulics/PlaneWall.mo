@@ -18,8 +18,10 @@ model PlaneWall "Thin wall with N nodes along the path: heat capacity and conduc
   final parameter SI.HeatCapacity C = rho*c*A*s "Total heat capacity";
   final parameter SI.ThermalConductance G = lambda*A/s "Total conductance from face to face";
 
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPorts_a[nNodi] "Face a";
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_b heatPorts_b[nNodi] "Face b";
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPorts_a[nNodi] "Face a"
+    annotation (Placement(transformation(extent={{-10,40},{10,60}})));
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_b heatPorts_b[nNodi] "Face b"
+    annotation (Placement(transformation(extent={{-10,-60},{10,-40}})));
   SI.Temperature T[nNodi](start=T_start_nodi) "Mean temperature through the thickness";
   SI.HeatFlowRate Q_ab = sum(heatPorts_a.Q_flow) "Heat entering from face a";
 
@@ -38,7 +40,9 @@ equation
     heatPorts_b[i].Q_flow = 2*G/nNodi*(heatPorts_b[i].T - T[i]);
   end for;
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,40},{100,-40}}, lineColor={0,0,0}, fillColor={135,135,135}, fillPattern=FillPattern.Backward),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>For each node i (a 1/nNodi stretch of the wall):</p>
 <pre>  C/n * dT_i/dt = Q_a,i + Q_b,i,     Q_a,i = 2G/n (T_a,i - T_i),     Q_b,i = 2G/n (T_b,i - T_i)</pre>
 <p>with C = rho c A s and G = lambda A/s. At steady state the resistance between the two faces is 1/G (plane wall).

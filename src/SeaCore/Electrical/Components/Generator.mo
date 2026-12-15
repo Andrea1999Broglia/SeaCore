@@ -3,9 +3,12 @@ model Generator "Turbogenerator on the equivalent switchboard: ideal converter v
   import Modelica.Units.SI;
   parameter SeaCore.Electrical.Data.Grid dr = SeaCore.Electrical.Data.Grid() "Grid data";
 
-  Modelica.Mechanics.Rotational.Interfaces.Flange_a flange "Shaft (from the turbine)";
-  Modelica.Electrical.Analog.Interfaces.PositivePin p "Switchboard, positive pole";
-  Modelica.Electrical.Analog.Interfaces.NegativePin n "Switchboard, negative pole";
+  Modelica.Mechanics.Rotational.Interfaces.Flange_a flange "Shaft (from the turbine)"
+    annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
+  Modelica.Electrical.Analog.Interfaces.PositivePin p "Switchboard, positive pole"
+    annotation (Placement(transformation(extent={{90,30},{110,50}})));
+  Modelica.Electrical.Analog.Interfaces.NegativePin n "Switchboard, negative pole"
+    annotation (Placement(transformation(extent={{-10,-110},{10,-90}})));
 
   Modelica.Electrical.Analog.Basic.RotationalEMF emf(k=dr.k_EMF) "v = k w, torque = k i";
   Modelica.Electrical.Analog.Basic.Resistor perdite(R=dr.R_generatore) "Losses (efficiency at full power)";
@@ -22,7 +25,13 @@ equation
   connect(perdite.n, p);
   connect(emf.n, n);
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Line(points={{-100,0},{-80,0}}, color={135,135,135}, thickness=3),
+      Line(points={{70,40},{100,40}}, color={0,0,255}, thickness=0.5),
+      Line(points={{0,-80},{0,-100}}, color={0,0,255}, thickness=0.5),
+      Ellipse(extent={{-80,80},{80,-80}}, lineColor={0,0,0}, fillColor={255,255,220}, fillPattern=FillPattern.Solid),
+      Text(extent={{-60,45},{60,-45}}, textColor={0,0,0}, textString="G", textStyle={TextStyle.Bold}),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>Active-power balance: P_mechanical = P_electrical + R i^2. The switchboard voltage is proportional to the
 speed (hence to the frequency): generators in parallel stay synchronised, with a stiffness given by R.
 The rotor inertia must be placed on the shaft (<code>Rotational.Components.Inertia</code>).</p>

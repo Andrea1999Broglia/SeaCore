@@ -27,8 +27,10 @@ model Volume "Perfectly mixed volume (plenum, junction) with N ports and hydrost
     "Initial enthalpy" annotation (Dialog(tab="Initialization"));
 
   Modelica.Fluid.Interfaces.FluidPorts_b ports[nPorts](redeclare each package Medium = Medium)
-    "Fluid ports (an unconnected port is closed)";
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPort "Heat exchange with the walls";
+    "Fluid ports (an unconnected port is closed)"
+    annotation (Placement(transformation(extent={{-10,-40},{10,40}}, rotation=90, origin={0,-100})));
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPort "Heat exchange with the walls"
+    annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
 
   Medium.BaseProperties medium(preferredMediumStates=true, p(start=p_start), h(start=h_start))
     "Fluid state (at the centre of the volume)";
@@ -70,7 +72,9 @@ equation
     ports[i].C_outflow = fill(0, Medium.nC);
   end for;
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Ellipse(extent={{-90,90},{90,-90}}, lineColor={0,0,0}, fillColor={0,127,255}, fillPattern=FillPattern.Sphere),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>Perfectly mixed volume with dynamic mass and energy balances:</p>
 <pre>  dM/dt = sum(m_i)        dU/dt = sum(m_i * actualStream(h_i)) + Q</pre>
 <p>(actualStream blended with <code>regStep</code> for |m_i| &lt; <code>m_flow_small</code>, so that no events are

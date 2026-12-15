@@ -5,10 +5,14 @@ block Protections "Plant protections: primary pressure, SG level, turbine trip (
   parameter SI.AbsolutePressure p_max = 17.0e6 "High primary pressure";
   parameter SI.Length livello_min = 0.5 "Low SG level";
   parameter SI.Time ritardo = 0.5 "Actuation delay";
-  Modelica.Blocks.Interfaces.RealInput p_prz(unit="Pa");
-  Modelica.Blocks.Interfaces.RealInput livello_gv[2](each unit="m");
-  Modelica.Blocks.Interfaces.BooleanInput scatto_turbine "Trip of all turbines";
-  Modelica.Blocks.Interfaces.BooleanOutput scram "Scram request (stays active)";
+  Modelica.Blocks.Interfaces.RealInput p_prz(unit="Pa")
+    annotation (Placement(transformation(extent={{-120,50},{-100,70}})));
+  Modelica.Blocks.Interfaces.RealInput livello_gv[2](each unit="m")
+    annotation (Placement(transformation(extent={{-120,-10},{-100,10}})));
+  Modelica.Blocks.Interfaces.BooleanInput scatto_turbine "Trip of all turbines"
+    annotation (Placement(transformation(extent={{-120,-70},{-100,-50}})));
+  Modelica.Blocks.Interfaces.BooleanOutput scram "Scram request (stays active)"
+    annotation (Placement(transformation(extent={{100,-10},{120,10}})));
   discrete Integer causa(start=0, fixed=true) "0 none, 1 low p, 2 high p, 3 low SG level, 4 turbine trip";
   discrete SI.Time t_intervento(start=-1, fixed=true);
 protected
@@ -23,4 +27,7 @@ equation
     t_intervento = time;
   end when;
   scram = causa > 0;
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,-100},{100,100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{-90,40},{90,-40}}, textColor={0,0,127}, textString="Scram"),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}));
 end Protections;
