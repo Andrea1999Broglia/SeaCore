@@ -10,8 +10,10 @@ model XenonIodine "I-135 / Xe-135 chain and xenon reactivity"
     "true: I and Xe always in equilibrium with the current power (steady-state maps); false: full dynamics"
     annotation (Evaluate=true);
 
-  Modelica.Blocks.Interfaces.RealInput n(unit="1") "Relative fission power";
-  Modelica.Blocks.Interfaces.RealOutput rho_Xe(unit="1") "Xenon reactivity (negative)";
+  Modelica.Blocks.Interfaces.RealInput n(unit="1") "Relative fission power"
+    annotation (Placement(transformation(extent={{-120,-10},{-100,10}})));
+  Modelica.Blocks.Interfaces.RealOutput rho_Xe(unit="1") "Xenon reactivity (negative)"
+    annotation (Placement(transformation(extent={{100,-10},{120,10}})));
 
   Types.AtomicDensity I "I-135 density";
   Types.AtomicDensity X "Xe-135 density";
@@ -38,7 +40,10 @@ equation
   end if;
   rho_Xe = -dati.sigma_X*X/(dati.nu*dati.Sigma_f);
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,-100},{100,100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{-90,40},{90,-40}}, textColor={0,0,127}, textString="I / Xe"),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>Reactivity approximated as -sigma_X*X/(nu*Sigma_f) (xenon absorption relative to
 neutron production). At equilibrium at flux phi:
 rho_Xe = -(gamma_I + gamma_X)/nu * sigma_X*phi/(lambda_X + sigma_X*phi), independent of Sigma_f.

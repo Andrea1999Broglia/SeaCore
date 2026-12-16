@@ -5,7 +5,8 @@ model HelicalSteamGeneratorQS
   import Modelica.Units.SI;
   import Modelica.Constants.pi;
 
-  outer SeaCore.Environment.ShipMotion nave;
+  outer SeaCore.Environment.ShipMotion nave
+    annotation (Placement(transformation(extent={{-89,67},{-67,89}})));
 
   parameter Integer m(min=1) = 4 "Secondary sub-nodes per wall node (the secondary has no states)";
   parameter Boolean usaRitardo = true "true: outlet enthalpy with a first-order lag tau = M/m (renewal of the tubes)"
@@ -33,8 +34,10 @@ model HelicalSteamGeneratorQS
     T_start_nodi=T_parete_start_nodi)
     "Tube wall from the start temperatures (steady-state profile in the ship): with der(T) = 0 at the start the wall
     temperatures become initial unknowns coupled to the primary at steady state and to the whole profile, and omc does not
-    finish the tearing of the initial system";
-  Modelica.Thermal.HeatTransfer.Sources.PrescribedHeatFlow verso_fluido[n] "Heat from the inner face of the wall to the fluid";
+    finish the tearing of the initial system"
+    annotation (Placement(transformation(extent={{-45,-25},{45,25}}, rotation=90, origin={-40,0})));
+  Modelica.Thermal.HeatTransfer.Sources.PrescribedHeatFlow verso_fluido[n] "Heat from the inner face of the wall to the fluid"
+    annotation (Placement(transformation(extent={{22,-12},{-2,12}})));
 
   // Flow and pressures (no mass storage in the secondary)
   SI.MassFlowRate m_flow = port_alimento.m_flow "Flow in the tubes (equal at inlet and outlet)";
@@ -102,8 +105,10 @@ initial equation
   end if;
 
 equation
-  connect(heatPorts_primario, parete.heatPorts_a);
-  connect(verso_fluido.port, parete.heatPorts_b);
+  connect(heatPorts_primario, parete.heatPorts_a)
+    annotation (Line(points={{-100,0},{-52.5,0}}, color={191,0,0}, thickness=0.5));
+  connect(verso_fluido.port, parete.heatPorts_b)
+    annotation (Line(points={{-2,0},{-27.5,-0}}, color={191,0,0}, thickness=0.5));
 
   // Mass: no storage in the secondary
   port_vapore.m_flow = -port_alimento.m_flow;
@@ -182,7 +187,12 @@ equation
   U_secondario = sum(rho_f[j]*h[j] - p_j[j] for j in 1:N)*A*dL;
   m_vapore_uscita = m_flow;
   h_vapore_uscita = h_uscita;
-  annotation (Documentation(info="<html>
+  annotation (Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{30,70},{90,-70}}, lineColor={232,243,255}, fillColor={232,243,255}, fillPattern=FillPattern.Solid, radius=8),
+      Text(extent={{32,35},{88,-35}}, textColor={0,0,0}, textString="quasi-static\nmarch\n(equations)"),
+      Line(points={{0,-90},{0,-80},{60,-80},{60,-70}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash),
+      Line(points={{60,70},{60,80},{0,80},{0,90}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash),
+      Line(points={{30,0},{22,0}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash)}),
+    Documentation(info="<html>
 <p>Once-through SG module with a <b>quasi-static secondary</b> (simplification G1, decision of 2026-10-01): the fluid
 in the tubes has no states. At every instant the enthalpy profile along the tube is obtained by marching from the bottom over
 <code>N = n m</code> sub-nodes, with the same correlations as <code>Pipe</code> (Chen, Groeneveld, Dittus-Boelter, Friedel,

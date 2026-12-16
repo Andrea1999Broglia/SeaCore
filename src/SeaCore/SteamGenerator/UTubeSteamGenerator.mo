@@ -22,9 +22,11 @@ model UTubeSteamGenerator "U-tube SG: tube wall (capacity and conduction) and Å
     annotation (Placement(transformation(extent={{-10,90},{10,110}})));
 
   SeaCore.ThermalHydraulics.PlaneWall parete(nNodi=n, A=d.A_parete, s=d.s_tubo, lambda=d.lambda_tubo,
-    rho=d.rho_tubo, c=d.c_tubo, regimeIniziale=regimeIniziale, T_start=T_parete_start) "U-tubes";
+    rho=d.rho_tubo, c=d.c_tubo, regimeIniziale=regimeIniziale, T_start=T_parete_start) "U-tubes"
+    annotation (Placement(transformation(extent={{-35,-22},{35,22}}, rotation=90, origin={-45,0})));
   SeaCore.SteamGenerator.Components.SecondarySide secondario(redeclare package Medium = Medium, d=d, n=n,
-    r=r, regimeIniziale=regimeIniziale, livello_start=livello_start, p_start=p_start);
+    r=r, regimeIniziale=regimeIniziale, livello_start=livello_start, p_start=p_start)
+    annotation (Placement(transformation(extent={{-8,-32},{68,52}})));
 
   SI.HeatFlowRate Q_primario = sum(heatPorts_primario.Q_flow) "Power received from the primary";
   SI.HeatFlowRate Q_secondario = secondario.Q "Power given to the secondary";
@@ -32,10 +34,14 @@ model UTubeSteamGenerator "U-tube SG: tube wall (capacity and conduction) and Å
   SI.Length livello = secondario.livello "Level in the dome";
 
 equation
-  connect(heatPorts_primario, parete.heatPorts_a);
-  connect(parete.heatPorts_b, secondario.heatPorts);
-  connect(port_alimento, secondario.port_alimento);
-  connect(secondario.port_vapore, port_vapore);
+  connect(heatPorts_primario, parete.heatPorts_a)
+    annotation (Line(points={{-100,0},{-56,0}}, color={191,0,0}, thickness=0.5));
+  connect(parete.heatPorts_b, secondario.heatPorts)
+    annotation (Line(points={{-34,-0},{-25,-0},{-25,-55},{30,-55},{30,-32}}, color={191,0,0}, thickness=0.5));
+  connect(port_alimento, secondario.port_alimento)
+    annotation (Line(points={{0,-100},{0,-75},{-15,-75},{-15,10},{-8,10}}, color={0,127,255}, thickness=0.5));
+  connect(secondario.port_vapore, port_vapore)
+    annotation (Line(points={{30,52},{30,75},{0,75},{0,100}}, color={0,127,255}, thickness=0.5));
   annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Polygon(points={{-40,-98},{40,-98},{40,20},{65,45},{65,85},{40,98},{-40,98},{-65,85},{-65,45},{-40,20},{-40,-98}}, lineColor={0,0,0}, fillColor={225,238,255}, fillPattern=FillPattern.Solid),
       Line(points={{-65,50},{65,50}}, color={0,127,255}, thickness=0.75),
       Line(points={{-30,-98},{-30,-10},{-18,19},{18,19},{30,-10},{30,-98}}, color={191,0,0}, thickness=0.75),
@@ -45,5 +51,6 @@ equation
       Ellipse(extent={{-20,78},{-13,71}}, lineColor={0,127,255}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
       Ellipse(extent={{12,68},{19,61}}, lineColor={0,127,255}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
       Ellipse(extent={{40,76},{47,69}}, lineColor={0,127,255}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
-      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}));
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}})));
 end UTubeSteamGenerator;

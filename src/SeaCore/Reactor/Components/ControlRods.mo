@@ -5,11 +5,15 @@ model ControlRods "Control rods: rate-limited positioner, S-shaped integral wort
   parameter SeaCore.Reactor.Data.Rods dati = SeaCore.Reactor.Data.Rods() "Parameters";
   parameter Real z_start(unit="1", min=0, max=1) = 0.5 "Initial withdrawal (0 = inserted, 1 = withdrawn)";
 
-  Modelica.Blocks.Interfaces.RealInput z_cmd(unit="1") "Commanded withdrawal (0..1)";
-  Modelica.Blocks.Interfaces.BooleanInput scram "Scram signal (must stay true: use a latching logic)";
+  Modelica.Blocks.Interfaces.RealInput z_cmd(unit="1") "Commanded withdrawal (0..1)"
+    annotation (Placement(transformation(extent={{-120,-10},{-100,10}})));
+  Modelica.Blocks.Interfaces.BooleanInput scram "Scram signal (must stay true: use a latching logic)"
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=90, origin={0,-110})));
   Modelica.Blocks.Interfaces.RealOutput rho(unit="1")
-    "Rod reactivity with respect to all rods inserted (0..W_tot)";
-  Modelica.Blocks.Interfaces.RealOutput z(unit="1") "Current withdrawal";
+    "Rod reactivity with respect to all rods inserted (0..W_tot)"
+    annotation (Placement(transformation(extent={{100,-10},{120,10}})));
+  Modelica.Blocks.Interfaces.RealOutput z(unit="1") "Current withdrawal"
+    annotation (Placement(transformation(extent={{100,50},{120,70}})));
 
   Boolean inCaduta "Rods falling on scram (after the release delay)";
   discrete Modelica.Units.SI.Time t_scram(start=0, fixed=true) "Time of the scram signal";
@@ -28,7 +32,16 @@ equation
   z = max(0, z_state);
   rho = dati.W_tot*(z - sin(2*pi*z)/(2*pi));
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,100},{100,-100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-52,90},{-38,-20}}, lineColor={0,0,0}, fillColor={90,90,90}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-7,90},{7,-20}}, lineColor={0,0,0}, fillColor={90,90,90}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{38,90},{52,-20}}, lineColor={0,0,0}, fillColor={90,90,90}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-60,20},{60,-85}}, lineColor={0,0,0}, fillColor={255,235,200}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-52,20},{-38,-35}}, lineColor={0,0,0}, fillColor={90,90,90}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-7,20},{7,-35}}, lineColor={0,0,0}, fillColor={90,90,90}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{38,20},{52,-35}}, lineColor={0,0,0}, fillColor={90,90,90}, fillPattern=FillPattern.Solid),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <p>S-shaped integral curve: rho(z) = W_tot*(z - sin(2*pi*z)/(2*pi)), i.e. differential worth
 proportional to sin^2(pi*z) (maximum at mid-stroke, zero at the ends).</p>
 <p>Normal motion: speed v_max, proportional to the error within the band.

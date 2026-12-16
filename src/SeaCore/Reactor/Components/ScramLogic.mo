@@ -7,11 +7,16 @@ model ScramLogic "Latching protection logic: overpower, high outlet temperature,
   parameter Real portata_min(unit="1") = 0.85 "Low flow threshold (relative flow)";
   parameter SI.Time t_abilitazione = 0 "Automatic trips enabled from this time (avoids trips at the start)";
 
-  Modelica.Blocks.Interfaces.RealInput n(unit="1") "Relative fission power";
-  Modelica.Blocks.Interfaces.RealInput T_uscita(unit="K") "Coolant outlet temperature";
-  Modelica.Blocks.Interfaces.RealInput portata(unit="1") "Relative coolant flow";
-  Modelica.Blocks.Interfaces.BooleanInput manuale "Manual scram";
-  Modelica.Blocks.Interfaces.BooleanOutput scram "Scram (stays true once activated)";
+  Modelica.Blocks.Interfaces.RealInput n(unit="1") "Relative fission power"
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=90, origin={-60,-110})));
+  Modelica.Blocks.Interfaces.RealInput T_uscita(unit="K") "Coolant outlet temperature"
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=90, origin={0,-110})));
+  Modelica.Blocks.Interfaces.RealInput portata(unit="1") "Relative coolant flow"
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=90, origin={60,-110})));
+  Modelica.Blocks.Interfaces.BooleanInput manuale "Manual scram"
+    annotation (Placement(transformation(extent={{-120,-10},{-100,10}})));
+  Modelica.Blocks.Interfaces.BooleanOutput scram "Scram (stays true once activated)"
+    annotation (Placement(transformation(extent={{100,-10},{120,10}})));
 
   Boolean trip_potenza = n > n_max;
   Boolean trip_temperatura = T_uscita > T_uscita_max;
@@ -30,4 +35,7 @@ equation
     t_trip = time;
     causa = if manuale then 4 elseif trip_potenza then 1 elseif trip_temperatura then 2 else 3;
   end when;
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,-100},{100,100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{-90,40},{90,-40}}, textColor={0,0,127}, textString="Scram"),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}));
 end ScramLogic;

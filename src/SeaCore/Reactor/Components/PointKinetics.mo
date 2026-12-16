@@ -12,8 +12,10 @@ model PointKinetics "Point kinetics with nGruppi precursor groups (normalised va
     "Normalised neutron source (start-up source and photoneutrons): with a subcritical reactor n tends to
     S*Lambda/(-rho) instead of zero; 0 = no source";
 
-  Modelica.Blocks.Interfaces.RealInput rho(unit="1") "Total reactivity";
-  Modelica.Blocks.Interfaces.RealOutput n(unit="1") "Relative fission power";
+  Modelica.Blocks.Interfaces.RealInput rho(unit="1") "Total reactivity"
+    annotation (Placement(transformation(extent={{-120,-10},{-100,10}})));
+  Modelica.Blocks.Interfaces.RealOutput n(unit="1") "Relative fission power"
+    annotation (Placement(transformation(extent={{100,-10},{120,10}})));
 
   Real c[dati.nGruppi](each unit="1", each start=n_start)
     "Normalised precursors: c_i = C_i*Lambda*lambda_i/beta_i (at equilibrium c_i = n)";
@@ -34,7 +36,10 @@ equation
     der(c[i]) = dati.lambda[i]*(n - c[i]);
   end for;
 
-  annotation (Documentation(info="<html>
+  annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,-100},{100,100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{-90,40},{90,-40}}, textColor={0,0,127}, textString="Kinetics"),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}),
+    Documentation(info="<html>
 <pre>  dn/dt  = (rho - beta)/Lambda*n + sum(beta_i/Lambda*c_i) + S
   dc_i/dt = lambda_i*(n - c_i)</pre>
 <p>The normalisation of the precursors (c_i = n at equilibrium) gives states all of order 1.

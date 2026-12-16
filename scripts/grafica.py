@@ -9,9 +9,12 @@ Uso:
     python3 scripts/grafica.py --rifai [Classe ...]   # riscrive dalla tabella (sovrascrive le modifiche fatte in OMEdit)
     python3 scripts/grafica.py --controlla   # PASS se ogni classe della tabella ha icona e porte posizionate
 """
+import os
 import re
 import sys
 from pathlib import Path
+
+from grafica_schemi import SCHEMI, ruota
 
 SRC = Path(__file__).resolve().parent.parent / "src"
 GRAFICHE = ("Placement", "Line", "Icon", "Diagram")
@@ -69,6 +72,8 @@ PREFISSI = r"(?:(?:protected|public|equation|initial|replaceable|inner|outer|fin
 
 
 def nome_istanza(stmt: str) -> str | None:
+    # il primo componente sta nella stessa istruzione dell'intestazione della classe ("model X ... Tipo istanza")
+    stmt = re.sub(r"^\s*(?:partial\s+)?(?:model|block)\s+[A-Z]\w*\s+(?=[A-Z][\w.]*\s+[a-z])", " ", stmt)
     g = re.match(r"\s*" + PREFISSI + r"([A-Z]\w*(?:\.\w+)*)\s+([a-zA-Z_]\w*)\s*(?=[\[(;\s]|$)", stmt)
     if not g or g[2] in ("extends", "import") or re.match(r"\s*" + PREFISSI + r"(parameter|constant|model|package|function)\b", stmt):
         return None
@@ -378,6 +383,17 @@ CLASSI: dict[str, tuple[list, dict]] = {
     # reattore e primario
     "SeaCore.Reactor.Core": ([*VASO, *[ret(x, 40, x + 8, -60, CALDO, CALDO) for x in (-38, -21, -4, 13, 30)], *[lin([(x, 85), (x, 20)], NERO, 1.5) for x in (-25.5, 8.5)], NOME_SOTTO],
                              {"port_a": fl(0, -100), "port_b": fl(0, 100), "z_cmd": ing(-110, 60), "scram_manuale": ing(-110, -20, "b"), "P_termica": usc(110, 0)}),
+    "SeaCore.Reactor.Components.PointKinetics": (blocco("Kinetics"), {"rho": ing(-110, 0), "n": usc(110, 0)}),
+    "SeaCore.Reactor.Components.DecayHeat": (blocco("Decay heat"), {"n": ing(-110, 0), "q": usc(110, 0)}),
+    "SeaCore.Reactor.Components.XenonIodine": (blocco("I / Xe"), {"n": ing(-110, 0), "rho_Xe": usc(110, 0)}),
+    "SeaCore.Reactor.Components.SamariumPromethium": (blocco("Pm / Sm"), {"n": ing(-110, 0), "rho_Sm": usc(110, 0)}),
+    "SeaCore.Reactor.Components.Feedbacks": (blocco("Feedback"), {"Tf": ing(-110, 50), "Tm": ing(-110, -50), "rho": usc(110, 0)}),
+    "SeaCore.Reactor.Components.Fuel": ([ret(-80, 100, 80, -100, NERO, METALLO, r=20), *[ret(x, 88, x + 26, -88, CALDO, CALDO, r=6) for x in (-58, -13, 32)], NOME_SOTTO],
+                                        {"P": ing(-110, 0), "heatPorts": q(100, 0), "T_media": usc(110, -60)}),
+    "SeaCore.Reactor.Components.ControlRods": ([ret(-100, 100, 100, -100, (0, 0, 127)), *[ret(x, 90, x + 14, -20, NERO, (90, 90, 90)) for x in (-52, -7, 38)], ret(-60, 20, 60, -85, NERO, (255, 235, 200)),
+                                                *[ret(x, 20, x + 14, -35, NERO, (90, 90, 90)) for x in (-52, -7, 38)], NOME_SOPRA],
+                                               {"z_cmd": ing(-110, 0), "scram": ing(0, -110, "b"), "rho": usc(110, 0), "z": usc(110, 60)}),
+    "SeaCore.Reactor.Components.ScramLogic": (blocco("Scram"), {"manuale": ing(-110, 0, "b"), "n": ing(-60, -110), "T_uscita": ing(0, -110), "portata": ing(60, -110), "scram": usc(110, 0, "b")}),
     "SeaCore.Primary.IntegralPrimary": ([*ICONA_PRIMARIO, NOME_SOTTO], PORTE_PRIMARIO),
     "SeaCore.Primary.LoopPrimary": ([*ICONA_ANELLI, NOME_SOTTO], PORTE_PRIMARIO),
     "SeaCore.Primary.Components.Pressurizer": ([*CAPSULA, NOME_SOTTO], PORTE_PRZ),
@@ -448,7 +464,10 @@ MSL = {"Inertia": {"flange_a": rot(-100, 0), "flange_b": rot(100, 0)}, "Ground":
        "FirstOrder": {"u": ing(-120, 0), "y": usc(110, 0)}, "SlewRateLimiter": {"u": ing(-120, 0), "y": usc(110, 0)},
        "Or": {"u1": ing(-120, 0, "b"), "u2": ing(-120, -80, "b"), "y": usc(110, 0, "b")}, "RealExpression": {"y": usc(110, 0)}, "Constant": {"y": usc(110, 0)},
        "BooleanExpression": {"y": usc(110, 0, "b")}, "BooleanConstant": {"y": usc(110, 0, "b")},
-       "ValveLinear": {"port_a": fl(-100, 0), "port_b": fl(100, 0), "opening": ing(0, 80)}}
+       **{k: {"port_a": fl(-100, 0), "port_b": fl(100, 0), "opening": ing(0, 80)} for k in ("ValveLinear", "ValveIncompressible", "ValveCompressible")},
+       "PrescribedHeatFlow": {"Q_flow": ing(-100, 0), "port": q(100, 0)}, "LimPID": {"u_s": ing(-120, 0), "u_m": ing(0, -120), "y": usc(110, 0)}, "Gain": {"u": ing(-120, 0), "y": usc(110, 0)},
+       "RotationalEMF": {**{"p": el(0, 100), "n": el(0, -100)}, "flange": rot(100, 0), "support": rot(-100, 0)}, "Resistor": {"p": el(-100, 0), "n": el(100, 0)}, "Fixed": {"flange": rot(0, 0)},
+       "Torque": {"flange": rot(100, 0)}, "IdealClosingSwitch": {"p": el(-100, 0), "n": el(100, 0)}}
 BUS, MASSA = -60, -130      # quote del quadro e del ritorno comune nello schema
 POSTI_COMUNI = {
     "system": (-535, 230, 12, 12), "nave": (-495, 230, 16, 16), "primario": (-300, 10, 50, 60), "gv": (-150, 0, 35, 50),
@@ -588,10 +607,77 @@ def grafica_nave(classe, t):
     return g
 
 
-def grafica_classe(classe):
-    forme, porte = CLASSI[classe]
-    g = {k: [[placement(*v[:5])]] for k, v in porte.items()}
-    g["classe"] = [[f"Icon(coordinateSystem(preserveAspectRatio=true, {ext(-100, -100, 100, 100)}), graphics={{" + ",\n      ".join(forme) + "})"]]
+def porte_tipo(tp):
+    """Porte di una classe usata in uno schema: tabella delle icone, poi quella delle librerie esterne."""
+    if tp in CLASSI:
+        return CLASSI[tp][1]
+    return MSL.get(".".join(tp.split(".")[-2:])) or MSL[tp.split(".")[-1]]
+
+
+def collegamenti(classe, t):
+    """Collegamenti disegnati nello schema interno: [(chiave, punti, colore)]."""
+    d, tipi, m, out = SCHEMI[classe], tipo_istanze(t), maschera(t), []
+    proprie = CLASSI[classe][1] if classe in CLASSI else PORTE_OT
+
+    def porta(ref):
+        if "." not in ref:
+            k = proprie[ref][5] if ref in proprie else "r"
+            x, y, *_ = d.get("porte", {}).get(ref, proprie.get(ref))
+            return (x, y), TIPI[k]
+        n, pt = ref.split(".")
+        x, y, *_, k = porte_tipo(tipi[n])[pt]
+        cx, cy, hx, hy, *rr = d["posti"][n]
+        x, y = ruota(x * hx / 100, y * hy / 100, rr[0] if rr else 0)
+        return (round(cx + x, 2), round(cy + y, 2)), TIPI[k]
+
+    def via(k):
+        for a in (k[0], k[0].split(".")[0] + ".*"):
+            for b in (k[1], k[1].split(".")[0] + ".*"):
+                if (a, b) in d["via"]:
+                    return d["via"][a, b]
+        return None
+    for s, e in istruzioni(m):
+        k = chiave_connect(m[s:e])
+        if k:
+            (a, col), (b, _) = porta(k[0]), porta(k[1])
+            out.append((k, percorso(a, b, via(k)), col))
+    return out
+
+
+def grafica_schema(classe, t):
+    """Schema interno di un componente composto: posizioni delle istanze, porte sul bordo, collegamenti e riquadri."""
+    d, tipi = SCHEMI[classe], tipo_istanze(t)
+    g = {k: [[placement(*v)]] for k, v in d["posti"].items() if k in tipi}
+    proprie = CLASSI[classe][1] if classe in CLASSI else {}
+    for k, (x, y, *r) in d.get("porte", {}).items():
+        if k in proprie:
+            g[k] = [[placement(x, y, *proprie[k][2:4], r[0] if r else 0 if proprie[k][5] in "rb" else proprie[k][4], icona=proprie[k][:5])]]
+        elif k in tipi:         # connettore interno
+            g[k] = [[placement(x, y, r[1], r[1], r[0])]]
+    for k, p, col in collegamenti(classe, t):
+        g.setdefault(k, []).append([lin(p, col, 0.5 if col in (ACQUA, ROSSO, BLU, NERO) else 0.25)])
+    forme = []
+    for x1, y1, x2, y2, s, f in d.get("zone", []):
+        forme.append(ret(x1, y1, x2, y2, f, f, r=8))
+        if s:
+            forme.append(txt(x1 + 4, y1 - 2, x1 + 4 + 5 * len(s), y1 - 13, s, (70, 70, 70), grassetto=True))
+    forme += [txt(*z) for z in d.get("testi", [])] + [lin(p, TIPI["r"], 0.25, stile="Dash") for p in d.get("tratteggi", [])]
+    g["classe"] = [[f"Diagram(coordinateSystem(preserveAspectRatio=true, {ext(*d['bordi'])})" + (f", graphics={{" + ",\n      ".join(forme) + "}" if forme else "") + ")"]]
+    return g
+
+
+def grafica_classe(classe, t=""):
+    g = {}
+    if classe in CLASSI:
+        forme, porte = CLASSI[classe]
+        g = {k: [[placement(*v[:5])]] for k, v in porte.items()}
+        g["classe"] = [[f"Icon(coordinateSystem(preserveAspectRatio=true, {ext(-100, -100, 100, 100)}), graphics={{" + ",\n      ".join(forme) + "})"]]
+    if classe in SCHEMI:
+        s = grafica_schema(classe, t)
+        if g:
+            s["classe"][0][0] = "\n    " + s["classe"][0][0]
+            s["classe"] = [g["classe"][0] + s["classe"][0]]
+        g |= s
     return g
 
 
@@ -600,13 +686,14 @@ def main() -> int:
     rifai, controlla = "--rifai" in arg, "--controlla" in arg
     scelte = [a for a in arg if not a.startswith("--")]
     errori = scritti = 0
-    for classe in [*CLASSI, *NAVI]:
+    classi = [k for k in dict.fromkeys([*CLASSI, *SCHEMI, *NAVI]) if (SRC / (k.replace(".", "/") + ".mo")).exists()]
+    for classe in classi:
         if scelte and classe.split(".")[-1] not in scelte and classe not in scelte:
             continue
         f = SRC / (classe.replace(".", "/") + ".mo")
         t = f.read_text()
         base, gia = estrai(t)
-        g = grafica_nave(classe, base) if classe in NAVI else grafica_classe(classe)
+        g = grafica_nave(classe, base) if classe in NAVI else grafica_classe(classe, base)
         if controlla:
             manca = [k for k in g if k not in gia]
             if manca:
@@ -619,10 +706,12 @@ def main() -> int:
         if togli(nuovo) != base:
             raise SystemExit(f"{classe}: togliendo la grafica non si ritorna al testo di partenza")
         if nuovo != t:
+            data = f.stat()         # il codice non cambia: la data resta, cosi' SIM_RIUSA non scarta le simulazioni
             f.write_text(nuovo)
+            os.utime(f, ns=(data.st_atime_ns, data.st_mtime_ns))
             scritti += 1
     if controlla:
-        print("FAIL" if errori else f"PASS: grafica presente in {len(CLASSI) + len(NAVI)} classi")
+        print("FAIL" if errori else f"PASS: grafica presente in {len(classi)} classi")
         return 1 if errori else 0
     print(f"{scritti} file scritti")
     return 0
