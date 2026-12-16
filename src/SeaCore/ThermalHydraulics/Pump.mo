@@ -93,7 +93,18 @@ equation
       Rectangle(extent={{-8,100},{8,60}}, lineColor={0,0,0}, fillColor={135,135,135}, fillPattern=FillPattern.VerticalCylinder),
       Ellipse(extent={{-70,70},{70,-70}}, lineColor={0,0,0}, fillColor={235,240,245}, fillPattern=FillPattern.Sphere),
       Polygon(points={{-35,45},{-35,-45},{55,0},{-35,45}}, lineColor={0,0,0}, fillColor={0,127,255}, fillPattern=FillPattern.Solid),
-      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-140,-140},{490,140}}), graphics={Rectangle(extent={{140,96},{480,-50}}, lineColor={246,246,246}, fillColor={246,246,246}, fillPattern=FillPattern.Solid, radius=8),
+      Rectangle(extent={{-100,14},{100,-14}}, lineColor={0,0,0}, fillColor={0,127,255}, fillPattern=FillPattern.HorizontalCylinder),
+      Rectangle(extent={{-8,100},{8,60}}, lineColor={0,0,0}, fillColor={135,135,135}, fillPattern=FillPattern.VerticalCylinder),
+      Ellipse(extent={{-70,70},{70,-70}}, lineColor={0,0,0}, fillColor={235,240,245}, fillPattern=FillPattern.Sphere),
+      Polygon(points={{-35,45},{-35,-45},{55,0},{-35,45}}, lineColor={0,0,0}, fillColor={0,127,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{150,88},{470,72}}, textColor={0,0,127}, textString="Centrifugal pump, affinity laws", textStyle={TextStyle.Bold}, horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,58},{470,42}}, textColor={0,0,0}, textString="Δp = Δp_nom ρ/ρ_nom [H0 α|α| - (H0 - 1) ν|ν|]", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,36},{470,20}}, textColor={0,0,0}, textString="τ = τ_nom ρ/ρ_nom [C0 α|α| + (1 - C0) α ν]", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,14},{470,-2}}, textColor={0,0,0}, textString="J dω/dt = τ_flange - τ", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,-8},{470,-24}}, textColor={0,0,0}, textString="Δh = τ ω / m", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,-30},{470,-46}}, textColor={0,0,0}, textString="α = ω/ω_nom,   ν = Q/Q_nom", horizontalAlignment=TextAlignment.Left)}),
     Documentation(info="<html>
 <p>With α = w/w_nom and ν = Q/Q_nom (Q volume flow):</p>
 <pre>  dp  = dp_nom  * d/d_nom * (H0_rel*α|α| - (H0_rel - 1)*ν|ν|)

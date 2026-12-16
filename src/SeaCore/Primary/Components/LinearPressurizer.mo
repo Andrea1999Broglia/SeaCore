@@ -124,7 +124,22 @@ equation
       Line(points={{0,88},{0,55}}, color={0,127,255}, thickness=0.5),
       Line(points={{0,88},{25,55}}, color={0,127,255}, thickness=0.5),
       Rectangle(extent={{-50,98},{50,-98}}, lineColor={0,0,0}, radius=50),
-      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-140,-140},{490,140}}), graphics={Rectangle(extent={{140,96},{480,-6}}, lineColor={246,246,246}, fillColor={246,246,246}, fillPattern=FillPattern.Solid, radius=8),
+      Rectangle(extent={{-50,98},{50,-98}}, lineColor={0,0,0}, fillColor={170,213,255}, fillPattern=FillPattern.Solid, radius=50),
+      Rectangle(extent={{-49,0},{49,-60}}, lineColor={0,127,255}, fillColor={0,127,255}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-49,-20},{49,-97}}, lineColor={0,127,255}, fillColor={0,127,255}, fillPattern=FillPattern.Solid, radius=48),
+      Line(points={{-20,-88},{-20,-40}}, color={191,0,0}, thickness=1),
+      Line(points={{0,-88},{0,-40}}, color={191,0,0}, thickness=1),
+      Line(points={{20,-88},{20,-40}}, color={191,0,0}, thickness=1),
+      Line(points={{0,88},{-25,55}}, color={0,127,255}, thickness=0.5),
+      Line(points={{0,88},{0,55}}, color={0,127,255}, thickness=0.5),
+      Line(points={{0,88},{25,55}}, color={0,127,255}, thickness=0.5),
+      Rectangle(extent={{-50,98},{50,-98}}, lineColor={0,0,0}, radius=50),
+      Text(extent={{150,88},{470,72}}, textColor={0,0,127}, textString="Two regions, water properties linearised at p_start", textStyle={TextStyle.Bold}, horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,58},{470,42}}, textColor={0,0,0}, textString="same balances as Pressurizer", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,36},{470,20}}, textColor={0,0,0}, textString="ρ, h_ls, h_vs linear in p - p_start and h - h_sat", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,14},{470,-2}}, textColor={0,0,0}, textString="valid about 13-17 MPa", horizontalAlignment=TextAlignment.Left)}),
     Documentation(info="<html>
 <p><b>Linearised version</b> (simplification Z1b of the iPWR, decision of 2026-10-01): same equations as the
 two-region <code>Pressurizer</code>, but densities and saturation enthalpies linear around <code>p_start</code>

@@ -28,9 +28,11 @@ model EquivalentPRHRS
 
   discrete Boolean attivo_ritardato(start=false, fixed=true);
   discrete SI.Time t_segnale(start=-1, fixed=true);
-  Modelica.Blocks.Sources.RealExpression comando(y=if attivo_ritardato then 1 else 0);
+  Modelica.Blocks.Sources.RealExpression comando(y=if attivo_ritardato then 1 else 0)
+    annotation (Placement(transformation(extent={{-74,-9},{-46,9}})));
   Modelica.Blocks.Continuous.FirstOrder manovra(T=d.T_valvole, initType=Modelica.Blocks.Types.Init.InitialOutput,
-    y_start=0) "Gradual opening of the valves";
+    y_start=0) "Gradual opening of the valves"
+    annotation (Placement(transformation(extent={{-31,-11},{-9,11}})));
   SI.HeatFlowRate Q_mare = sum(ports.Q_flow) "Power removed from the primary and given to the sea";
 
 equation
@@ -40,7 +42,8 @@ equation
   when attivo and time >= pre(t_segnale) + d.t_ritardo and pre(t_segnale) >= 0 then
     attivo_ritardato = true;
   end when;
-  connect(comando.y, manovra.u);
+  connect(comando.y, manovra.u)
+    annotation (Line(points={{-44.6,0},{-33.2,0}}, color={0,0,127}, thickness=0.25));
   for i in 1:n loop
     ports[i].Q_flow = min(1, max(0, manovra.y))*G/n*(ports[i].T - T_mare);
   end for;
@@ -52,7 +55,13 @@ equation
       Rectangle(extent={{-90,60},{90,-90}}, lineColor={0,0,0}, fillColor={85,170,255}, fillPattern=FillPattern.Solid),
       Line(points={{-90,52},{-75,68},{-60,52},{-45,68},{-30,52},{-15,68},{0,52},{15,68},{30,52},{45,68},{60,52},{75,68},{90,52}}, color={0,127,255}, thickness=0.5, smooth=Smooth.Bezier),
       Line(points={{-50,-70},{50,-60.8333},{50,-51.6667},{-50,-42.5},{-50,-33.3333},{50,-24.1667},{50,-15},{-50,-5.83333},{-50,3.33333},{50,12.5},{50,21.6667},{-50,30.8333},{-50,40}}, color={191,0,0}, thickness=1),
-      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{20,25},{70,-25}}, lineColor={232,243,255}, fillColor={232,243,255}, fillPattern=FillPattern.Solid, radius=8),
+      Text(extent={{22,8},{68,-6}}, textColor={0,0,0}, textString="G/n (T_i - T_sea)"),
+      Text(extent={{-95,-50},{95,-64}}, textColor={0,0,0}, textString="opening delayed after the signal, then first-order valves"),
+      Line(points={{-7,0},{20,0}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash),
+      Line(points={{45,25},{45,60},{0,60},{0,90}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash),
+      Line(points={{-100,0},{-76,0}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash)}),
     Documentation(info="<html>
 <p>With the quasi-static SG (<code>HelicalSteamGeneratorQS</code>) the secondary has no storage and cannot
 represent the natural circulation of the PRHRS in the tubes (G-11). This model replaces it with a heat sink

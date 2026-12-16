@@ -34,7 +34,14 @@ equation
   P_rif = P_misurato - P_TG;
   annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,-100},{100,100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
       Text(extent={{-90,40},{90,-40}}, textColor={0,0,127}, textString="Levelling"),
-      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-140,-140},{490,140}}), graphics={Rectangle(extent={{140,96},{480,-6}}, lineColor={246,246,246}, fillColor={246,246,246}, fillPattern=FillPattern.Solid, radius=8),
+      Rectangle(extent={{-100,-100},{100,100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{-90,40},{90,-40}}, textColor={0,0,127}, textString="Levelling"),
+      Text(extent={{150,88},{470,72}}, textColor={0,0,127}, textString="Load levelling", textStyle={TextStyle.Bold}, horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,58},{470,42}}, textColor={0,0,0}, textString="P_TG follows the load with a limited rate", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,36},{470,20}}, textColor={0,0,0}, textString="P_ref = measured load - P_TG", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,14},{470,-2}}, textColor={0,0,0}, textString="anti-windup on the power really delivered", horizontalAlignment=TextAlignment.Left)}),
     Documentation(info="<html>
 <p>The load assigned to the TGs, <code>P_TG</code>, follows the measured switchboard load (plus the power that
 restores the state of charge) with time constant <code>T_inseguimento</code>, but no faster than

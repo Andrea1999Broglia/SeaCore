@@ -13,15 +13,25 @@ block SGLevelController "Three-element SG level control: steam-flow feedforward 
   Modelica.Blocks.Interfaces.RealOutput portata_alimento(unit="kg/s") "Requested feedwater flow"
     annotation (Placement(transformation(extent={{100,-10},{120,10}})));
   Modelica.Blocks.Continuous.LimPID pid(controllerType=Modelica.Blocks.Types.SimpleController.PI, k=k, Ti=Ti,
-    yMax=40, yMin=-40, initType=Modelica.Blocks.Types.Init.InitialOutput, y_start=0);
-  Modelica.Blocks.Sources.Constant rif(k=livello_rif);
+    yMax=40, yMin=-40, initType=Modelica.Blocks.Types.Init.InitialOutput, y_start=0)
+    annotation (Placement(transformation(extent={{-29,31},{-1,59}})));
+  Modelica.Blocks.Sources.Constant rif(k=livello_rif)
+    annotation (Placement(transformation(extent={{-68,37},{-52,53}})));
 equation
-  connect(rif.y, pid.u_s);
-  connect(livello, pid.u_m);
+  connect(rif.y, pid.u_s)
+    annotation (Line(points={{-51.2,45},{-31.8,45}}, color={0,0,127}, thickness=0.25));
+  connect(livello, pid.u_m)
+    annotation (Line(points={{-110,50},{-85,50},{-85,20},{-15,20},{-15,28.2}}, color={0,0,127}, thickness=0.25));
   portata_alimento = max(0, portata_vapore + pid.y);
   annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,-100},{100,100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
       Text(extent={{-90,40},{90,-40}}, textColor={0,0,127}, textString="SG level"),
-      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Ellipse(extent={{42,8},{58,-8}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{44,7},{56,-7}}, textColor={0,0,127}, textString="+"),
+      Text(extent={{-95,-66},{95,-80}}, textColor={0,0,0}, textString="feedwater = max(0, steam flow + PI(level error))"),
+      Line(points={{1,45},{50,45},{50,8}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash),
+      Line(points={{-100,-50},{50,-50},{50,-8}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash),
+      Line(points={{58,0},{100,0}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash)}),
     Documentation(info="<html>
 <p>Feedwater = steam + PI(level). The steam-flow feedforward keeps the controller from chasing the
 shrink &amp; swell with the wrong feedwater; the (slow) PI corrects the level at steady state.</p>

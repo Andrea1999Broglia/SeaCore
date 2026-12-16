@@ -313,7 +313,17 @@ equation
 
   annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,40},{100,-40}}, lineColor={0,0,0}, fillColor={0,127,255}, fillPattern=FillPattern.HorizontalCylinder),
       Line(points={{-55,0},{55,0}}, color={255,255,255}, thickness=1, arrow={Arrow.None,Arrow.Filled}),
-      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-140,-140},{490,140}}), graphics={Rectangle(extent={{140,96},{480,-72}}, lineColor={246,246,246}, fillColor={246,246,246}, fillPattern=FillPattern.Solid, radius=8),
+      Rectangle(extent={{-100,40},{100,-40}}, lineColor={0,0,0}, fillColor={0,127,255}, fillPattern=FillPattern.HorizontalCylinder),
+      Line(points={{-55,0},{55,0}}, color={255,255,255}, thickness=1, arrow={Arrow.None,Arrow.Filled}),
+      Text(extent={{150,88},{470,72}}, textColor={0,0,127}, textString="Finite volumes, staggered grid (N volumes, N + 1 flow segments)", textStyle={TextStyle.Bold}, horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,58},{470,42}}, textColor={0,0,0}, textString="dM_i/dt = m_i - m_(i+1)", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,36},{470,20}}, textColor={0,0,0}, textString="dU_i/dt = H_i - H_(i+1) + Q_i     (upwind enthalpy)", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,14},{470,-2}}, textColor={0,0,0}, textString="p_(i-1) - p_i = Δp_friction - ρ g_eff(r)·Δr", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,-8},{470,-24}}, textColor={0,0,0}, textString="Q_i = α A/N (T_wall,i - T_i)", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,-30},{470,-46}}, textColor={0,0,0}, textString="friction: nominal or Darcy;  α: constant, Dittus-Boelter", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,-52},{470,-68}}, textColor={0,0,0}, textString="or two-phase (boiling, dryout, post-dryout)", horizontalAlignment=TextAlignment.Left)}),
     Documentation(info="<html>
 <p>a-v-b structure: <code>nNodi</code> volumes with dynamic mass and energy balances,
 <code>nNodi+1</code> flow segments (half-segments at the ends). On each segment:</p>

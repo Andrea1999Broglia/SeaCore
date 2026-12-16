@@ -33,7 +33,17 @@ equation
       Line(points={{0,80},{0,100}}, color={0,0,255}, thickness=0.5),
       Line(points={{0,-80},{0,-100}}, color={0,0,255}, thickness=0.5),
       Ellipse(extent={{-80,80},{80,-80}}, lineColor={0,0,0}, fillColor={255,255,220}, fillPattern=FillPattern.Solid),
-      Text(extent={{-60,45},{60,-45}}, textColor={0,0,0}, textString="M", textStyle={TextStyle.Bold})}),
+      Text(extent={{-60,45},{60,-45}}, textColor={0,0,0}, textString="M", textStyle={TextStyle.Bold})}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-140,-140},{490,140}}), graphics={Rectangle(extent={{140,96},{480,-6}}, lineColor={246,246,246}, fillColor={246,246,246}, fillPattern=FillPattern.Solid, radius=8),
+      Line(points={{80,0},{100,0}}, color={135,135,135}, thickness=3),
+      Line(points={{0,80},{0,100}}, color={0,0,255}, thickness=0.5),
+      Line(points={{0,-80},{0,-100}}, color={0,0,255}, thickness=0.5),
+      Ellipse(extent={{-80,80},{80,-80}}, lineColor={0,0,0}, fillColor={255,255,220}, fillPattern=FillPattern.Solid),
+      Text(extent={{-60,45},{60,-45}}, textColor={0,0,0}, textString="M", textStyle={TextStyle.Bold}),
+      Text(extent={{150,88},{470,72}}, textColor={0,0,127}, textString="Induction motor on the switchboard", textStyle={TextStyle.Bold}, horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,58},{470,42}}, textColor={0,0,0}, textString="τ = k (ω_sync - ω) if on, otherwise 0", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,36},{470,20}}, textColor={0,0,0}, textString="ω_sync = ω_sync,nom v/V_nom", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,14},{470,-2}}, textColor={0,0,0}, textString="P_el = τ ω_sync", horizontalAlignment=TextAlignment.Left)}),
     Documentation(info="<html>
 <p>As <code>Primary.Components.SimpleInductionMotor</code>, but connected to the switchboard: the synchronous speed
 follows the frequency (here proportional to the equivalent voltage) and the air-gap power tau w_sinc is absorbed from the

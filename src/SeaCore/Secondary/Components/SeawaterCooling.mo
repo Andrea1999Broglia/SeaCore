@@ -24,7 +24,16 @@ equation
       Line(points={{-90,22},{-75,38},{-60,22},{-45,38},{-30,22},{-15,38},{0,22},{15,38},{30,22},{45,38},{60,22},{75,38},{90,22}}, color={255,255,255}, thickness=1, smooth=Smooth.Bezier),
       Line(points={{-90,-23},{-75,-7},{-60,-23},{-45,-7},{-30,-23},{-15,-7},{0,-23},{15,-7},{30,-23},{45,-7},{60,-23},{75,-7},{90,-23}}, color={255,255,255}, thickness=1, smooth=Smooth.Bezier),
       Line(points={{-90,-68},{-75,-52},{-60,-68},{-45,-52},{-30,-68},{-15,-52},{0,-68},{15,-52},{30,-68},{45,-52},{60,-68},{75,-52},{90,-68}}, color={255,255,255}, thickness=1, smooth=Smooth.Bezier),
-      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-140,-140},{490,140}}), graphics={Rectangle(extent={{140,96},{480,16}}, lineColor={246,246,246}, fillColor={246,246,246}, fillPattern=FillPattern.Solid, radius=8),
+      Line(points={{0,70},{0,100}}, color={191,0,0}, thickness=1),
+      Rectangle(extent={{-100,70},{100,-100}}, lineColor={0,0,0}, fillColor={85,170,255}, fillPattern=FillPattern.Solid),
+      Line(points={{-90,22},{-75,38},{-60,22},{-45,38},{-30,22},{-15,38},{0,22},{15,38},{30,22},{45,38},{60,22},{75,38},{90,22}}, color={255,255,255}, thickness=1, smooth=Smooth.Bezier),
+      Line(points={{-90,-23},{-75,-7},{-60,-23},{-45,-7},{-30,-23},{-15,-7},{0,-23},{15,-7},{30,-23},{45,-7},{60,-23},{75,-7},{90,-23}}, color={255,255,255}, thickness=1, smooth=Smooth.Bezier),
+      Line(points={{-90,-68},{-75,-52},{-60,-68},{-45,-52},{-30,-68},{-15,-52},{0,-68},{15,-52},{30,-68},{45,-52},{60,-68},{75,-52},{90,-68}}, color={255,255,255}, thickness=1, smooth=Smooth.Bezier),
+      Text(extent={{150,88},{470,72}}, textColor={0,0,127}, textString="Condenser tubes, effectiveness-NTU", textStyle={TextStyle.Bold}, horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,58},{470,42}}, textColor={0,0,0}, textString="Q = m cp (T_cond - T_sea) [1 - exp(-NTU)]", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,36},{470,20}}, textColor={0,0,0}, textString="NTU = UA/(m cp)", horizontalAlignment=TextAlignment.Left)}),
     Documentation(info="<html>
 <p>Q = m cp (T_cond - T_sea)(1 - exp(-UA/(m cp))): heat exchanger with one fluid at uniform temperature (condensation).</p>
 </html>"));

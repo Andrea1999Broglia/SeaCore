@@ -24,7 +24,14 @@ equation
   z_cmd = if blocco then min(z_cmd_in, z) else z_cmd_in;
   annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,-100},{100,100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
       Text(extent={{-90,40},{90,-40}}, textColor={0,0,127}, textString="Rod block"),
-      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-140,-140},{490,140}}), graphics={Rectangle(extent={{140,96},{480,-6}}, lineColor={246,246,246}, fillColor={246,246,246}, fillPattern=FillPattern.Solid, radius=8),
+      Rectangle(extent={{-100,-100},{100,100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{-90,40},{90,-40}}, textColor={0,0,127}, textString="Rod block"),
+      Text(extent={{150,88},{470,72}}, textColor={0,0,127}, textString="Rod withdrawal prohibit", textStyle={TextStyle.Bold}, horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,58},{470,42}}, textColor={0,0,0}, textString="block if the filtered start-up rate > limit,", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,36},{470,20}}, textColor={0,0,0}, textString="until it falls below the release value", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,14},{470,-2}}, textColor={0,0,0}, textString="blocked: z_cmd = min(z_cmd, z)", horizontalAlignment=TextAlignment.Left)}),
     Documentation(info="<html>
 <p>Regulating-rod withdrawal prohibit on high start-up rate, as in the Palisades PWR (REF-105: UFSAR Chapter 7,
 Table 7-2 \"Regulating rods withdrawal interlocks\", high start-up rate between 10<sup>-4</sup> % and 15 % of full

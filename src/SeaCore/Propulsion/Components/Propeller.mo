@@ -29,5 +29,16 @@ equation
       Ellipse(extent={{5,18},{92,-18}}, lineColor={0,0,0}, fillColor={214,170,70}, fillPattern=FillPattern.Solid),
       Ellipse(extent={{-92,18},{-5,-18}}, lineColor={0,0,0}, fillColor={214,170,70}, fillPattern=FillPattern.Solid),
       Ellipse(extent={{-18,18},{18,-18}}, lineColor={0,0,0}, fillColor={135,135,135}, fillPattern=FillPattern.Solid),
-      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}));
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-140,-140},{490,140}}), graphics={Rectangle(extent={{140,96},{480,-28}}, lineColor={246,246,246}, fillColor={246,246,246}, fillPattern=FillPattern.Solid, radius=8),
+      Ellipse(extent={{-18,92},{18,5}}, lineColor={0,0,0}, fillColor={214,170,70}, fillPattern=FillPattern.Solid),
+      Ellipse(extent={{-18,-5},{18,-92}}, lineColor={0,0,0}, fillColor={214,170,70}, fillPattern=FillPattern.Solid),
+      Ellipse(extent={{5,18},{92,-18}}, lineColor={0,0,0}, fillColor={214,170,70}, fillPattern=FillPattern.Solid),
+      Ellipse(extent={{-92,18},{-5,-18}}, lineColor={0,0,0}, fillColor={214,170,70}, fillPattern=FillPattern.Solid),
+      Ellipse(extent={{-18,18},{18,-18}}, lineColor={0,0,0}, fillColor={135,135,135}, fillPattern=FillPattern.Solid),
+      Text(extent={{150,88},{470,72}}, textColor={0,0,127}, textString="Wageningen B-series in four quadrants", textStyle={TextStyle.Bold}, horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,58},{470,42}}, textColor={0,0,0}, textString="V_a = (1 - w) v", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,36},{470,20}}, textColor={0,0,0}, textString="(T, Q) = f(n, V_a, D, P/D, EAR, Z)", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,14},{470,-2}}, textColor={0,0,0}, textString="shaft torque = Q", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,-8},{470,-24}}, textColor={0,0,0}, textString="thrust on the hull = (1 - t) T", horizontalAlignment=TextAlignment.Left)}));
 end Propeller;

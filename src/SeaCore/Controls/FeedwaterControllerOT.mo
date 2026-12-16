@@ -56,26 +56,36 @@ block FeedwaterControllerOT
   Modelica.Blocks.Interfaces.RealOutput portata_alimento(unit="kg/s") "Requested feedwater flow"
     annotation (Placement(transformation(extent={{100,-10},{120,10}})));
   Modelica.Blocks.Continuous.LimPID pid(controllerType=Modelica.Blocks.Types.SimpleController.PI, k=k, Ti=Ti,
-    yMax=dm_pid, yMin=-dm_pid, initType=Modelica.Blocks.Types.Init.InitialOutput, y_start=0);
-  Modelica.Blocks.Sources.Constant rif(k=p_rif);
+    yMax=dm_pid, yMin=-dm_pid, initType=Modelica.Blocks.Types.Init.InitialOutput, y_start=0)
+    annotation (Placement(transformation(extent={{-37,66},{-13,90}})));
+  Modelica.Blocks.Sources.Constant rif(k=p_rif)
+    annotation (Placement(transformation(extent={{-69,71},{-55,85}})));
 protected
-  Modelica.Blocks.Interfaces.BooleanInput seguiPotenza_int;
-  Modelica.Blocks.Interfaces.RealInput errore_Tmedia_int(unit="K");
-  Modelica.Blocks.Interfaces.RealInput surriscaldamento_int(unit="K");
+  Modelica.Blocks.Interfaces.BooleanInput seguiPotenza_int
+  annotation (Placement(transformation(extent={{-34,-84},{-26,-76}})));
+  Modelica.Blocks.Interfaces.RealInput errore_Tmedia_int(unit="K")
+    annotation (Placement(transformation(extent={{-34,-52},{-26,-44}})));
+  Modelica.Blocks.Interfaces.RealInput surriscaldamento_int(unit="K")
+    annotation (Placement(transformation(extent={{-34,-20},{-26,-12}})));
 equation
-  connect(surriscaldamento, surriscaldamento_int);
+  connect(surriscaldamento, surriscaldamento_int)
+    annotation (Line(points={{-110,-16},{-30,-16}}, color={0,0,127}, thickness=0.25));
   if not usaLimiteSurriscaldamento then
     surriscaldamento_int = surriscaldamento_min;
   end if;
-  connect(seguiPotenza, seguiPotenza_int);
-  connect(errore_Tmedia, errore_Tmedia_int);
+  connect(seguiPotenza, seguiPotenza_int)
+    annotation (Line(points={{-110,-80},{-30,-80}}, color={255,0,255}, thickness=0.25));
+  connect(errore_Tmedia, errore_Tmedia_int)
+    annotation (Line(points={{-110,-48},{-30,-48}}, color={0,0,127}, thickness=0.25));
   if not usaSeguiPotenza then
     seguiPotenza_int = false;
     errore_Tmedia_int = 0;
   end if;
   // Pressure below the reference: steam is missing, the feedwater is increased (positive error: more flow)
-  connect(rif.y, pid.u_s);
-  connect(p_vapore, pid.u_m);
+  connect(rif.y, pid.u_s)
+    annotation (Line(points={{-54.3,78},{-39.4,78}}, color={0,0,127}, thickness=0.25));
+  connect(p_vapore, pid.u_m)
+    annotation (Line(points={{-110,80},{-85,80},{-85,58},{-25,58},{-25,63.6}}, color={0,0,127}, thickness=0.25));
   portata_alimento = if seguiPotenza_int then min(m_max, max(0,
     (1 + margine_potenza)*max(0, potenza_disponibile)/dh_nom + k_T*errore_Tmedia_int))
     else max(0, min(min(min(m_max, m_progetto), (1 + margine)*max(0, potenza_disponibile)/dh_nom + dm_limite),
@@ -83,7 +93,19 @@ equation
       - k_surriscaldamento*max(0, surriscaldamento_min - surriscaldamento_int));
   annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,-100},{100,100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
       Text(extent={{-90,40},{90,-40}}, textColor={0,0,127}, textString="Feedwater"),
-      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{20,92},{82,-92}}, lineColor={232,243,255}, fillColor={232,243,255}, fillPattern=FillPattern.Solid, radius=8),
+      Text(extent={{22,40},{80,28}}, textColor={0,0,0}, textString="demand + PI"),
+      Text(extent={{22,16},{80,4}}, textColor={0,0,0}, textString="limited by"),
+      Text(extent={{22,2},{80,-10}}, textColor={0,0,0}, textString="core power"),
+      Text(extent={{22,-14},{80,-26}}, textColor={0,0,0}, textString="and superheat"),
+      Line(points={{-12,78},{20,78}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash),
+      Line(points={{-100,48},{20,48}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash),
+      Line(points={{-100,16},{20,16}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash),
+      Line(points={{-26,-16},{20,-16}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash),
+      Line(points={{-26,-48},{20,-48}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash),
+      Line(points={{-26,-80},{20,-80}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash),
+      Line(points={{82,0},{100,0}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash)}),
     Documentation(info="<html>
 <p>In a once-through SG the steam produced is the feedwater itself: the feedwater flow sets the steam flow and,
 with the primary temperature, the power and the superheat. The steam pressure measures the imbalance between

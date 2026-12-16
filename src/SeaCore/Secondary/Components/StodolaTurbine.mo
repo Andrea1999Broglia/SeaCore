@@ -71,7 +71,17 @@ equation
       Polygon(points={{-60,30},{60,80},{60,-80},{-60,-30},{-60,30}}, lineColor={0,0,0}, fillColor={192,192,192}, fillPattern=FillPattern.Solid),
       Line(points={{-100,80},{-60,80},{-60,30}}, color={191,0,0}, thickness=1),
       Line(points={{60,-80},{100,-80}}, color={128,128,255}, thickness=1),
-      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-140,-140},{490,140}}), graphics={Rectangle(extent={{140,96},{480,-28}}, lineColor={246,246,246}, fillColor={246,246,246}, fillPattern=FillPattern.Solid, radius=8),
+      Line(points={{60,0},{100,0}}, color={135,135,135}, thickness=3),
+      Polygon(points={{-60,30},{60,80},{60,-80},{-60,-30},{-60,30}}, lineColor={0,0,0}, fillColor={192,192,192}, fillPattern=FillPattern.Solid),
+      Line(points={{-100,80},{-60,80},{-60,30}}, color={191,0,0}, thickness=1),
+      Line(points={{60,-80},{100,-80}}, color={128,128,255}, thickness=1),
+      Text(extent={{150,88},{470,72}}, textColor={0,0,127}, textString="Turbine section", textStyle={TextStyle.Bold}, horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,58},{470,42}}, textColor={0,0,0}, textString="m = K √(ρ_in/p_in) √(p_in² - p_out²)", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,36},{470,20}}, textColor={0,0,0}, textString="h_out = h_in - η (h_in - h_is)", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,14},{470,-2}}, textColor={0,0,0}, textString="η = η_dry [1 - a (y_in + y_is)/2]     (Baumann)", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,-8},{470,-24}}, textColor={0,0,0}, textString="W = m (h_in - h_out),   τ = W/ω", horizontalAlignment=TextAlignment.Left)}),
     Documentation(info="<html>
 <pre>  m = K_t sqrt(rho_in p_in) sqrt(1 - (p_out/p_in)^2)                      (Stodola ellipse)
   h_out = h_in - eta (h_in - h_is(p_out, s_in)),  eta = eta_secco (1 - a (y_in + y_is)/2)   (Baumann)

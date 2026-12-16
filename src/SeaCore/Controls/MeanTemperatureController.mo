@@ -38,49 +38,75 @@ block MeanTemperatureController "Control rods: PI on the mean primary temperatur
   Modelica.Blocks.Interfaces.RealOutput z_cmd(unit="1") "Commanded rod withdrawal"
     annotation (Placement(transformation(extent={{100,-10},{120,10}})));
   Modelica.Blocks.Continuous.LimPID pid(controllerType=Modelica.Blocks.Types.SimpleController.PI, k=k, Ti=Ti,
-    yMax=1, yMin=0, initType=Modelica.Blocks.Types.Init.InitialOutput, y_start=z_start);
+    yMax=1, yMin=0, initType=Modelica.Blocks.Types.Init.InitialOutput, y_start=z_start)
+    annotation (Placement(transformation(extent={{27,21},{53,47}})));
   SeaCore.Controls.PIAntiWindup aw(k=k, Ti=Ti, T_t=T_t, yMax=1, yMin=0, y_start=z_start) if usaAntiWindup
-    "PI with anti-windup on the applied command";
-  Modelica.Blocks.Sources.RealExpression errore(y=T_rif_attuale + dT_mismatch - T_media) if usaAntiWindup "Control error";
-  Modelica.Blocks.Math.Feedback mismatch if usaMismatch "Steam flow - reactor power";
+    "PI with anti-windup on the applied command"
+    annotation (Placement(transformation(extent={{27,-55},{53,-29}})));
+  Modelica.Blocks.Sources.RealExpression errore(y=T_rif_attuale + dT_mismatch - T_media) if usaAntiWindup "Control error"
+    annotation (Placement(transformation(extent={{-9,-49},{9,-35}})));
+  Modelica.Blocks.Math.Feedback mismatch if usaMismatch "Steam flow - reactor power"
+    annotation (Placement(transformation(extent={{-80,-24},{-64,-8}})));
   Modelica.Blocks.Continuous.TransferFunction filtroMismatch(b={tau_mismatch, 0}, a={tau_mismatch, 1},
-    initType=Modelica.Blocks.Types.Init.SteadyState) if usaMismatch "Rate compensation: tau s/(1 + tau s)";
+    initType=Modelica.Blocks.Types.Init.SteadyState) if usaMismatch "Rate compensation: tau s/(1 + tau s)"
+    annotation (Placement(transformation(extent={{-54,-24},{-38,-8}})));
   SI.Temperature T_rif_attuale "Mean-temperature reference in use";
   SI.TemperatureDifference dT_mismatch "Temperature-equivalent mismatch added to the error (0 without usaMismatch)";
 protected
-  Modelica.Blocks.Interfaces.RealInput mismatch_int(unit="1");
-  Modelica.Blocks.Interfaces.RealInput carico_int(unit="1");
-  Modelica.Blocks.Interfaces.RealInput correzione_int(unit="K");
+  Modelica.Blocks.Interfaces.RealInput mismatch_int(unit="1")
+  annotation (Placement(transformation(extent={{-29,-20},{-21,-12}})));
+  Modelica.Blocks.Interfaces.RealInput carico_int(unit="1")
+    annotation (Placement(transformation(extent={{-79,12},{-71,20}})));
+  Modelica.Blocks.Interfaces.RealInput correzione_int(unit="K")
+    annotation (Placement(transformation(extent={{-79,44},{-71,52}})));
 equation
-  connect(carico, carico_int);
-  connect(correzione, correzione_int);
+  connect(carico, carico_int)
+    annotation (Line(points={{-110,16},{-75,16}}, color={0,0,127}, thickness=0.25));
+  connect(correzione, correzione_int)
+    annotation (Line(points={{-110,48},{-75,48}}, color={0,0,127}, thickness=0.25));
   if not usaCorrezione then
     correzione_int = 0;
   end if;
   if not programma then
     carico_int = 1;
   end if;
-  connect(vapore, mismatch.u1);
-  connect(potenza, mismatch.u2);
-  connect(mismatch.y, filtroMismatch.u);
-  connect(filtroMismatch.y, mismatch_int);
+  connect(vapore, mismatch.u1)
+    annotation (Line(points={{-110,-16},{-78.4,-16}}, color={0,0,127}, thickness=0.25));
+  connect(potenza, mismatch.u2)
+    annotation (Line(points={{-110,-48},{-72,-48},{-72,-22.4}}, color={0,0,127}, thickness=0.25));
+  connect(mismatch.y, filtroMismatch.u)
+    annotation (Line(points={{-64.8,-16},{-55.6,-16}}, color={0,0,127}, thickness=0.25));
+  connect(filtroMismatch.y, mismatch_int)
+    annotation (Line(points={{-37.2,-16},{-25,-16}}, color={0,0,127}, thickness=0.25));
   if not usaMismatch then
     mismatch_int = 0;
   end if;
   dT_mismatch = G_mismatch*mismatch_int;
   T_rif_attuale = (if programma then T_rif_vuoto + (T_rif - T_rif_vuoto)*min(1, max(0, carico_int)) else T_rif) + correzione_int;
   pid.u_s = T_rif_attuale + dT_mismatch;
-  connect(T_media, pid.u_m);
+  connect(T_media, pid.u_m)
+    annotation (Line(points={{-110,80},{-90,80},{-90,62},{14,62},{14,8},{40,8},{40,18.4}}, color={0,0,127}, thickness=0.25));
   if usaAntiWindup then
-    connect(errore.y, aw.e);
-    connect(z_applicato, aw.y_applicato);
-    connect(aw.y, z_cmd);
+    connect(errore.y, aw.e)
+      annotation (Line(points={{9.9,-42},{25.7,-42}}, color={0,0,127}, thickness=0.25));
+    connect(z_applicato, aw.y_applicato)
+      annotation (Line(points={{-110,-80},{40,-80},{40,-56.3}}, color={0,0,127}, thickness=0.25));
+    connect(aw.y, z_cmd)
+      annotation (Line(points={{54.3,-42},{75,-42},{75,0},{110,0}}, color={0,0,127}, thickness=0.25));
   else
-    connect(pid.y, z_cmd);
+    connect(pid.y, z_cmd)
+      annotation (Line(points={{54.3,34},{75,34},{75,0},{110,0}}, color={0,0,127}, thickness=0.25));
   end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,-100},{100,100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
       Text(extent={{-90,40},{90,-40}}, textColor={0,0,127}, textString="T mean"),
-      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Ellipse(extent={{-8,42},{8,26}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Text(extent={{-6,41},{6,27}}, textColor={0,0,127}, textString="+"),
+      Text(extent={{-38,60},{10,50}}, textColor={0,0,0}, textString="reference"),
+      Line(points={{-71,48},{-40,48},{-40,36},{-8,36}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash),
+      Line(points={{-71,16},{-40,16},{-40,32},{-8,32}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash),
+      Line(points={{-21,-16},{0,-16},{0,26}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash),
+      Line(points={{8,34},{24,34}}, color={0,0,127}, thickness=0.25, pattern=LinePattern.Dash)}),
     Documentation(info="<html>
 <p>Mean temperature above the reference: the rods go in (z decreases). The rod speed is limited by the
 core (<code>ControlRods</code>).</p>

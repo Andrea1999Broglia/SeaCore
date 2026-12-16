@@ -50,23 +50,32 @@ model HeatExchanger "Two-fluid counter-flow (or parallel-flow) heat exchanger: t
 
   SeaCore.ThermalHydraulics.Pipe lato1(redeclare package Medium = Medium1, nNodi=nNodi,
     r_a=r_a1, r_b=r_b1, L=L, A=A1, D_h=D_h1, scambio=scambio, dp_nom=dp_nom1, m_flow_nom=m_flow_nom1,
-    p_a_start=p_start1, T_start=T_start1, m_flow_start=m_flow_nom1);
+    p_a_start=p_start1, T_start=T_start1, m_flow_start=m_flow_nom1)
+    annotation (Placement(transformation(extent={{-45,80},{45,40}})));
   SeaCore.ThermalHydraulics.Pipe lato2(redeclare package Medium = Medium2, nNodi=nNodi,
     r_a=r_a2, r_b=r_b2, L=L, A=A2, D_h=D_h2, scambio=scambio, dp_nom=dp_nom2, m_flow_nom=m_flow_nom2,
-    p_a_start=p_start2, T_start=T_start2, m_flow_start=m_flow_nom2);
+    p_a_start=p_start2, T_start=T_start2, m_flow_start=m_flow_nom2)
+    annotation (Placement(transformation(extent={{45,-80},{-45,-40}})));
   SeaCore.ThermalHydraulics.PlaneWall parete(nNodi=nNodi, A=A_parete, s=s_parete, lambda=lambda_parete,
-    T_start=(T_start1 + T_start2)/2);
+    T_start=(T_start1 + T_start2)/2)
+    annotation (Placement(transformation(extent={{-45,-22},{45,22}})));
 
   SI.HeatFlowRate Q_12 = -lato1.Q_tot "Power transferred from side 1 to side 2";
 
 equation
-  connect(port_a1, lato1.port_a);
-  connect(lato1.port_b, port_b1);
-  connect(port_a2, lato2.port_a);
-  connect(lato2.port_b, port_b2);
+  connect(port_a1, lato1.port_a)
+    annotation (Line(points={{-100,60},{-45,60}}, color={0,127,255}, thickness=0.5));
+  connect(lato1.port_b, port_b1)
+    annotation (Line(points={{45,60},{100,60}}, color={0,127,255}, thickness=0.5));
+  connect(port_a2, lato2.port_a)
+    annotation (Line(points={{100,-60},{45,-60}}, color={0,127,255}, thickness=0.5));
+  connect(lato2.port_b, port_b2)
+    annotation (Line(points={{-45,-60},{-100,-60}}, color={0,127,255}, thickness=0.5));
   for i in 1:nNodi loop
-    connect(lato1.heatPorts[i], parete.heatPorts_a[i]);
-    connect(lato2.heatPorts[if controcorrente then nNodi + 1 - i else i], parete.heatPorts_b[i]);
+    connect(lato1.heatPorts[i], parete.heatPorts_a[i])
+      annotation (Line(points={{0,50},{0,11}}, color={191,0,0}, thickness=0.5));
+    connect(lato2.heatPorts[if controcorrente then nNodi + 1 - i else i], parete.heatPorts_b[i])
+      annotation (Line(points={{0,-50},{0,-11}}, color={191,0,0}, thickness=0.5));
   end for;
 
   annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,100},{100,-100}}, lineColor={0,0,0}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
@@ -75,7 +84,8 @@ equation
       Rectangle(extent={{-100,-40},{100,-80}}, lineColor={0,0,0}, fillColor={0,127,255}, fillPattern=FillPattern.HorizontalCylinder),
       Line(points={{-50,60},{50,60}}, color={255,255,255}, thickness=1, arrow={Arrow.None,Arrow.Filled}),
       Line(points={{50,-60},{-50,-60}}, color={255,255,255}, thickness=1, arrow={Arrow.None,Arrow.Filled}),
-      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}})),
     Documentation(info="<html>
 <p>Two <code>Pipe</code> with <code>nNodi</code> volumes and convection (<code>scambio</code>, default Dittus-Boelter) and a
 <code>PlaneWall</code> with heat capacity. In counter-flow node i of side 1 is coupled to node

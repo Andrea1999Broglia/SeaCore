@@ -14,16 +14,22 @@ block SuperheatController
   Modelica.Blocks.Interfaces.RealOutput dT_rif(unit="K") "Correction of the mean-temperature reference"
     annotation (Placement(transformation(extent={{100,-10},{120,10}})));
   Modelica.Blocks.Continuous.LimPID pid(controllerType=Modelica.Blocks.Types.SimpleController.PI, k=k, Ti=Ti,
-    yMax=dT_max, yMin=0, initType=Modelica.Blocks.Types.Init.InitialOutput, y_start=0);
-  Modelica.Blocks.Sources.Constant rif(k=surriscaldamento_rif);
+    yMax=dT_max, yMin=0, initType=Modelica.Blocks.Types.Init.InitialOutput, y_start=0)
+    annotation (Placement(transformation(extent={{-3,-18},{33,18}})));
+  Modelica.Blocks.Sources.Constant rif(k=surriscaldamento_rif)
+    annotation (Placement(transformation(extent={{-63,27},{-47,43}})));
 equation
   // Low superheat: hotter primary (positive error: higher mean-temperature reference)
-  connect(rif.y, pid.u_s);
-  connect(surriscaldamento, pid.u_m);
-  connect(pid.y, dT_rif);
+  connect(rif.y, pid.u_s)
+    annotation (Line(points={{-46.2,35},{-25,35},{-25,0},{-6.6,0}}, color={0,0,127}, thickness=0.25));
+  connect(surriscaldamento, pid.u_m)
+    annotation (Line(points={{-110,0},{-85,0},{-85,-45},{15,-45},{15,-21.6}}, color={0,0,127}, thickness=0.25));
+  connect(pid.y, dT_rif)
+    annotation (Line(points={{34.8,0},{110,0}}, color={0,0,127}, thickness=0.25));
   annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,-100},{100,100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
       Text(extent={{-90,40},{90,-40}}, textColor={0,0,127}, textString="Superheat"),
-      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Text(extent={{-95,-66},{95,-80}}, textColor={0,0,0}, textString="low superheat raises the mean-temperature reference")}),
     Documentation(info="<html>
 <p>At a given feedwater flow, the superheat grows with the primary temperature: the controller raises the
 mean-temperature reference (<code>MeanTemperatureController</code>, input <code>correzione</code>, from 0 to +10 K) when the

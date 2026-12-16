@@ -41,7 +41,20 @@ equation
       Rectangle(extent={{10,35},{35,-35}}, lineColor={0,127,0}, fillColor={0,170,80}, fillPattern=FillPattern.Solid),
       Line(points={{52,0},{70,0}}, color={0,0,0}, thickness=0.5),
       Line(points={{61,9},{61,-9}}, color={0,0,0}, thickness=0.5),
-      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-140,-140},{490,140}}), graphics={Rectangle(extent={{140,96},{480,-6}}, lineColor={246,246,246}, fillColor={246,246,246}, fillPattern=FillPattern.Solid, radius=8),
+      Line(points={{0,60},{0,100}}, color={0,0,255}, thickness=0.5),
+      Line(points={{0,-60},{0,-100}}, color={0,0,255}, thickness=0.5),
+      Rectangle(extent={{-80,60},{80,-60}}, lineColor={0,0,0}, fillColor={215,240,205}, fillPattern=FillPattern.Solid, radius=10),
+      Rectangle(extent={{-60,35},{-35,-35}}, lineColor={0,127,0}, fillColor={0,170,80}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-25,35},{0,-35}}, lineColor={0,127,0}, fillColor={0,170,80}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{10,35},{35,-35}}, lineColor={0,127,0}, fillColor={0,170,80}, fillPattern=FillPattern.Solid),
+      Line(points={{52,0},{70,0}}, color={0,0,0}, thickness=0.5),
+      Line(points={{61,9},{61,-9}}, color={0,0,0}, thickness=0.5),
+      Text(extent={{150,88},{470,72}}, textColor={0,0,127}, textString="Energy storage with converter", textStyle={TextStyle.Bold}, horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,58},{470,42}}, textColor={0,0,0}, textString="P = P_ref, limited by ±P_max and by the SOC range", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,36},{470,20}}, textColor={0,0,0}, textString="E_nom dSOC/dt = -P/η  (discharge),  -P η  (charge)", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,14},{470,-2}}, textColor={0,0,0}, textString="i = P v/(v² + v_small²)", horizontalAlignment=TextAlignment.Left)}),
     Documentation(info="<html>
 <p>Quasi-stationary model of a battery energy storage system (cells, bidirectional converter and transformer) on the
 equivalent switchboard of <code>Electrical</code>: it injects the active power <code>P_rete</code> as a current

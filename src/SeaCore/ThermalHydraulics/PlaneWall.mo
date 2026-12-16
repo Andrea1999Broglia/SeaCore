@@ -41,7 +41,14 @@ equation
   end for;
 
   annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={Rectangle(extent={{-100,40},{100,-40}}, lineColor={0,0,0}, fillColor={135,135,135}, fillPattern=FillPattern.Backward),
-      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-140,-140},{490,140}}), graphics={Rectangle(extent={{140,96},{480,-28}}, lineColor={246,246,246}, fillColor={246,246,246}, fillPattern=FillPattern.Solid, radius=8),
+      Rectangle(extent={{-100,40},{100,-40}}, lineColor={0,0,0}, fillColor={135,135,135}, fillPattern=FillPattern.Backward),
+      Text(extent={{150,88},{470,72}}, textColor={0,0,127}, textString="Thin wall with N nodes along the path", textStyle={TextStyle.Bold}, horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,58},{470,42}}, textColor={0,0,0}, textString="C/N dT_i/dt = Q_a,i + Q_b,i", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,36},{470,20}}, textColor={0,0,0}, textString="Q_a,i = 2 G/N (T_a,i - T_i)", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,14},{470,-2}}, textColor={0,0,0}, textString="Q_b,i = 2 G/N (T_b,i - T_i)", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,-8},{470,-24}}, textColor={0,0,0}, textString="C = ρ c A s,   G = λ A/s", horizontalAlignment=TextAlignment.Left)}),
     Documentation(info="<html>
 <p>For each node i (a 1/nNodi stretch of the wall):</p>
 <pre>  C/n * dT_i/dt = Q_a,i + Q_b,i,     Q_a,i = 2G/n (T_a,i - T_i),     Q_b,i = 2G/n (T_b,i - T_i)</pre>

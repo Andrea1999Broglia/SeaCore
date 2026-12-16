@@ -108,7 +108,17 @@ equation
       Rectangle(extent={{-89,-5},{89,-45}}, lineColor={0,127,255}, fillColor={0,127,255}, fillPattern=FillPattern.Solid),
       Rectangle(extent={{-89,-5},{89,-79}}, lineColor={0,127,255}, fillColor={0,127,255}, fillPattern=FillPattern.Solid, radius=38),
       Rectangle(extent={{-90,80},{90,-80}}, lineColor={0,0,0}, radius=40),
-      Text(extent={{-150,-120},{150,-160}}, textColor={0,0,255}, textString="%name")}),
+      Text(extent={{-150,-120},{150,-160}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-140,-140},{490,140}}), graphics={Rectangle(extent={{140,96},{480,-28}}, lineColor={246,246,246}, fillColor={246,246,246}, fillPattern=FillPattern.Solid, radius=8),
+      Rectangle(extent={{-90,80},{90,-80}}, lineColor={0,0,0}, fillColor={170,213,255}, fillPattern=FillPattern.Solid, radius=40),
+      Rectangle(extent={{-89,-5},{89,-45}}, lineColor={0,127,255}, fillColor={0,127,255}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-89,-5},{89,-79}}, lineColor={0,127,255}, fillColor={0,127,255}, fillPattern=FillPattern.Solid, radius=38),
+      Rectangle(extent={{-90,80},{90,-80}}, lineColor={0,0,0}, radius=40),
+      Text(extent={{150,88},{470,72}}, textColor={0,0,127}, textString="Liquid and vapour in equilibrium", textStyle={TextStyle.Bold}, horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,58},{470,42}}, textColor={0,0,0}, textString="dM/dt = Σ m,   dU/dt = Σ m h + Q", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,36},{470,20}}, textColor={0,0,0}, textString="level = M (1 - x)/(ρ_l A)", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,14},{470,-2}}, textColor={0,0,0}, textString="outlets: liquid min(h, h_l), vapour max(h, h_v)", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,-8},{470,-24}}, textColor={0,0,0}, textString="optional steam trap: m = k (level - level_trap)+", horizontalAlignment=TextAlignment.Left)}),
     Documentation(info="<html>
 <p>Perfectly mixed volume in thermodynamic equilibrium (states p and h of the mixture), with mass and energy
 balances. The liquid leaves from the bottom at saturation (h_l, or h if subcooled) and the vapour from the top (h_v, or h if

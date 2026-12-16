@@ -3,6 +3,9 @@
 Tabella usata da grafica.py: per ogni classe i bordi dello schema, la posizione delle istanze e delle porte e, dove il gomito
 a meta' non basta, il percorso dei collegamenti. Anteprima senza OMEdit: python3 scripts/grafica_schemi.py [cartella]   (PNG in build/figure/schemi/).
 
+I componenti elementari (tubo, pompa, pressurizzatore...) non contengono istanze: il loro schema e' l'icona ingrandita con le
+porte al solito posto e, a destra, le equazioni principali (FOGLI; le equazioni sono quelle del codice e di docs/COMPONENT_REFERENCE.md).
+
 Istanza: (x, y, semilato x, semilato y[, rotazione]); semilato negativo = specchiata. Porta: (x, y[, rotazione]).
 Percorso: tratti ('x', quota) orizzontali fino a x e ('y', quota) verticali fino a y. Il punto di collegamento di un volume e' sul
 bordo: il volume sta di fianco al nodo in cui si incontrano i tubi.
@@ -120,6 +123,125 @@ SCHEMI = {
 }
 
 
+# ---------------------------------------------------------------- secondo livello: regolatori e componenti con pochi blocchi
+_GRIGIO, _AZZURRO = (246, 246, 246), (232, 243, 255)
+SCHEMI |= {
+    "SeaCore.Controls.SGLevelController": {
+        "bordi": _B100, "posti": {"rif": (-60, 45, 8, 8), "pid": (-15, 45, 14, 14)}, "cerchi": [(50, 0)],
+        "via": {("livello", "pid.u_m"): [("x", -85), ("y", 20), ("x", -15)]}, "tratteggi": [[(1, 45), (50, 45), (50, 8)], [(-100, -50), (50, -50), (50, -8)], [(58, 0), (100, 0)]],
+        "testi": [(-95, -66, 95, -80, "feedwater = max(0, steam flow + PI(level error))")]},
+    "SeaCore.Controls.SuperheatController": {
+        "bordi": _B100, "posti": {"rif": (-55, 35, 8, 8), "pid": (15, 0, 18, 18)}, "via": {("surriscaldamento", "pid.u_m"): [("x", -85), ("y", -45), ("x", 15)], ("rif.y", "pid.u_s"): [("x", -25)]},
+        "testi": [(-95, -66, 95, -80, "low superheat raises the mean-temperature reference")]},
+    "SeaCore.Controls.FeedwaterControllerOT": {
+        "bordi": _B100, "posti": {"rif": (-62, 78, 7, 7), "pid": (-25, 78, 12, 12)},
+        "porte": {"surriscaldamento_int": (-30, -16, 0, 4), "errore_Tmedia_int": (-30, -48, 0, 4), "seguiPotenza_int": (-30, -80, 0, 4)},
+        "via": {("p_vapore", "pid.u_m"): [("x", -85), ("y", 58), ("x", -25)]}, "zone": [(20, 92, 82, -92, "", _AZZURRO)],
+        "testi": [(22, 40, 80, 28, "demand + PI"), (22, 16, 80, 4, "limited by"), (22, 2, 80, -10, "core power"), (22, -14, 80, -26, "and superheat")],
+        "tratteggi": [[(-12, 78), (20, 78)], [(-100, 48), (20, 48)], [(-100, 16), (20, 16)], [(-26, -16), (20, -16)], [(-26, -48), (20, -48)], [(-26, -80), (20, -80)], [(82, 0), (100, 0)]]},
+    "SeaCore.Controls.MeanTemperatureController": {
+        "bordi": _B100, "posti": {"mismatch": (-72, -16, 8, 8), "filtroMismatch": (-46, -16, 8, 8), "pid": (40, 34, 13, 13), "errore": (0, -42, 9, 7), "aw": (40, -42, 13, 13)},
+        "porte": {"correzione_int": (-75, 48, 0, 4), "carico_int": (-75, 16, 0, 4), "mismatch_int": (-25, -16, 0, 4)}, "cerchi": [(0, 34)],
+        "via": {("T_media", "pid.u_m"): [("x", -90), ("y", 62), ("x", 14), ("y", 8), ("x", 40)], ("potenza", "mismatch.u2"): [("x", -72)], ("z_applicato", "aw.y_applicato"): [("x", 40)],
+                ("pid.y", "z_cmd"): [("x", 75)], ("aw.y", "z_cmd"): [("x", 75)]},
+        "tratteggi": [[(-71, 48), (-40, 48), (-40, 36), (-8, 36)], [(-71, 16), (-40, 16), (-40, 32), (-8, 32)], [(-21, -16), (0, -16), (0, 26)], [(8, 34), (24, 34)]],
+        "testi": [(-38, 60, 10, 50, "reference")]},
+    "SeaCore.Primary.Components.IdealSG": {"bordi": _B100, "posti": {"conduttanza": (-30, 0, 18, 18), "secondario": (40, 0, -18, 18)}, "via": {},
+                                           "testi": [(-70, -40, 70, -54, "Q_i = UA/n (T_i - T_sec)")]},
+    "SeaCore.Propulsion.Components.Hull": {"bordi": _B100, "posti": {"massa": (-25, 0, 25, 18), "resistenza": (45, 0, -20, 16)}, "via": {},
+                                           "testi": [(-95, -45, 95, -59, "m (1 + m_a) dv/dt = thrust - R"), (-95, -63, 95, -77, "R = k v |v|")]},
+    "SeaCore.SteamGenerator.EquivalentPRHRS": {
+        "bordi": _B100, "posti": {"comando": (-60, 0, 14, 9), "manovra": (-20, 0, 11, 11)}, "via": {}, "zone": [(20, 25, 70, -25, "", _AZZURRO)],
+        "testi": [(22, 8, 68, -6, "G/n (T_i - T_sea)"), (-95, -50, 95, -64, "opening delayed after the signal, then first-order valves")],
+        "tratteggi": [[(-7, 0), (20, 0)], [(45, 25), (45, 60), (0, 60), (0, 90)], [(-100, 0), (-76, 0)]]},
+    "SeaCore.SteamGenerator.PRHRS": {
+        "bordi": _B100, "posti": {"lineaVapore": (25, 82, 16, 7), "scambiatore": (55, 45, 20, 9, -90), "lineaRitorno": (55, -8, 15, 7, -90), "valvola": (55, -40, 8, -8, -90), "comando": (-60, -40, 13, 8),
+                                   "manovra": (-20, -40, 10, 10), "pareteVasca": (72, 45, 7, 7), "vasca": (88, 62, 10, 10)},
+        "via": {("port_vapore", "lineaVapore.port_a"): [("y", 82)], ("lineaVapore.port_b", "scambiatore.port_a"): [("x", 55)], ("valvola.port_b", "port_ritorno"): [("y", -60)],
+                ("pareteVasca.port_b", "vasca.port"): [("x", 88)]},
+        "zone": [(42, 76, 99, 20, "", (215, 235, 255))], "tratteggi": [[(-9, -40), (47, -40)], [(-100, 0), (-85, 0), (-85, -40), (-74, -40)]]},
+    "SeaCore.ThermalHydraulics.HeatExchanger": {"bordi": _B100, "posti": {"lato1": (0, 60, 45, -20), "parete": (0, 0, 45, 22), "lato2": (0, -60, -45, 20)}, "via": {}},
+}
+
+# ---------------------------------------------------------------- componenti elementari: classe -> (titolo, equazioni)
+FOGLI = {
+    "SeaCore.ThermalHydraulics.Pipe": ("Finite volumes, staggered grid (N volumes, N + 1 flow segments)", [
+        "dM_i/dt = m_i - m_(i+1)", "dU_i/dt = H_i - H_(i+1) + Q_i     (upwind enthalpy)", "p_(i-1) - p_i = Δp_friction - ρ g_eff(r)·Δr", "Q_i = α A/N (T_wall,i - T_i)",
+        "friction: nominal or Darcy;  α: constant, Dittus-Boelter", "or two-phase (boiling, dryout, post-dryout)"]),
+    "SeaCore.ThermalHydraulics.Pump": ("Centrifugal pump, affinity laws", [
+        "Δp = Δp_nom ρ/ρ_nom [H0 α|α| - (H0 - 1) ν|ν|]", "τ = τ_nom ρ/ρ_nom [C0 α|α| + (1 - C0) α ν]", "J dω/dt = τ_flange - τ", "Δh = τ ω / m", "α = ω/ω_nom,   ν = Q/Q_nom"]),
+    "SeaCore.ThermalHydraulics.Volume": ("Perfectly mixed volume with N ports", [
+        "dM/dt = Σ m_k", "dU/dt = Σ m_k h_k + Q", "p_k = p + ρ g_eff·(r_k - r)", "T_heatPort = T"]),
+    "SeaCore.ThermalHydraulics.PlaneWall": ("Thin wall with N nodes along the path", [
+        "C/N dT_i/dt = Q_a,i + Q_b,i", "Q_a,i = 2 G/N (T_a,i - T_i)", "Q_b,i = 2 G/N (T_b,i - T_i)", "C = ρ c A s,   G = λ A/s"]),
+    "SeaCore.Primary.Components.Pressurizer": ("Two regions at the same pressure, not in equilibrium", [
+        "dM_l/dt = w_surge + w_cond - w_flash", "dM_v/dt = w_spray + w_flash - w_cond", "dU_l/dt, dU_v/dt: one energy balance per region", "w_flash = M_l (h_l - h_ls)+ / [(h_vs - h_ls) τ_ev]",
+        "w_cond = M_v (h_vs - h_v)+ / [(h_vs - h_ls) τ_cond]", "p_surge = p + ρ_l g_eff level"]),
+    "SeaCore.Primary.Components.LinearPressurizer": ("Two regions, water properties linearised at p_start", [
+        "same balances as Pressurizer", "ρ, h_ls, h_vs linear in p - p_start and h - h_sat", "valid about 13-17 MPa"]),
+    "SeaCore.Primary.Components.SimpleInductionMotor": ("Linear torque-speed curve near synchronism", [
+        "τ = k (ω_sync - ω) if on, otherwise 0", "ω_sync = ω_nom/(1 - s_nom)", "k = τ_nom/(ω_sync - ω_nom)", "P_el = τ ω_sync"]),
+    "SeaCore.Secondary.Components.TwoPhaseTank": ("Liquid and vapour in equilibrium", [
+        "dM/dt = Σ m,   dU/dt = Σ m h + Q", "level = M (1 - x)/(ρ_l A)", "outlets: liquid min(h, h_l), vapour max(h, h_v)", "optional steam trap: m = k (level - level_trap)+"]),
+    "SeaCore.Secondary.Components.SeawaterCooling": ("Condenser tubes, effectiveness-NTU", [
+        "Q = m cp (T_cond - T_sea) [1 - exp(-NTU)]", "NTU = UA/(m cp)"]),
+    "SeaCore.Secondary.Components.StodolaTurbine": ("Turbine section", [
+        "m = K √(ρ_in/p_in) √(p_in² - p_out²)", "h_out = h_in - η (h_in - h_is)", "η = η_dry [1 - a (y_in + y_is)/2]     (Baumann)", "W = m (h_in - h_out),   τ = W/ω"]),
+    "SeaCore.SteamGenerator.Components.SecondarySide": ("Lumped recirculating boiler (Åström-Bell)", [
+        "states: p, water volume, riser quality x, steam in the dome", "global mass:  q_feed - q_steam", "global energy:  Q + q_feed h_feed - q_steam h_s", "recirculation from the riser void fraction and g_eff",
+        "boiling: Thom correlation plus a linear term", "level of the water and bubbles in the dome"]),
+    "SeaCore.Electrical.Components.Battery": ("Energy storage with converter", [
+        "P = P_ref, limited by ±P_max and by the SOC range", "E_nom dSOC/dt = -P/η  (discharge),  -P η  (charge)", "i = P v/(v² + v_small²)"]),
+    "SeaCore.Electrical.Components.PowerLoad": ("Constant-power load", ["i = P v/(v² + v_small²)"]),
+    "SeaCore.Electrical.Components.InductionMotor": ("Induction motor on the switchboard", [
+        "τ = k (ω_sync - ω) if on, otherwise 0", "ω_sync = ω_sync,nom v/V_nom", "P_el = τ ω_sync"]),
+    "SeaCore.Propulsion.Components.PropulsionMotor": ("Speed-controlled motor with converter", [
+        "τ_u = Kp (ω_ref - ω + ξ)     or the torque of the master", "τ = τ_u limited to ±τ_lim", "τ_lim: maximum torque, power limit, supply voltage", "P_el = τ ω/η   (motoring)"]),
+    "SeaCore.Propulsion.Components.Propeller": ("Wageningen B-series in four quadrants", [
+        "V_a = (1 - w) v", "(T, Q) = f(n, V_a, D, P/D, EAR, Z)", "shaft torque = Q", "thrust on the hull = (1 - t) T"]),
+    "SeaCore.Environment.ShipMotion": ("Imposed roll, pitch and heave", [
+        "g_eff(r) = g0 - dω/dt × r - ω × (ω × r)", "read by every pipe, volume and pressurizer"]),
+    "SeaCore.Reactor.Components.PointKinetics": ("Point kinetics, G precursor groups", [
+        "dn/dt = (ρ - β)/Λ n + Σ β_i/Λ c_i + S", "dc_i/dt = λ_i (n - c_i)"]),
+    "SeaCore.Reactor.Components.DecayHeat": ("Prompt power plus decay-heat groups", [
+        "dH_j/dt = λ_j (E_j n - H_j)", "q = (1 - Σ E_j) n + Σ H_j"]),
+    "SeaCore.Reactor.Components.XenonIodine": ("I-135 / Xe-135", [
+        "dI/dt = γ_I Σ_f φ - λ_I I", "dX/dt = γ_X Σ_f φ + λ_I I - λ_X X - σ_X φ X", "ρ_Xe = -σ_X X/(ν Σ_f)"]),
+    "SeaCore.Reactor.Components.SamariumPromethium": ("Pm-149 / Sm-149", [
+        "dPm/dt = γ_Pm Σ_f φ - λ_Pm Pm", "dSm/dt = λ_Pm Pm - σ_Sm φ Sm", "ρ_Sm = -σ_Sm Sm/(ν Σ_f)"]),
+    "SeaCore.Reactor.Components.Fuel": ("Lumped fuel, gap and cladding, N axial nodes", [
+        "C/N dT_i/dt = f_i P + Q_i", "Q_i = UA/N (T_coolant,i - T_i)", "T_mean = Σ f_i T_i"]),
+    "SeaCore.Reactor.Components.Feedbacks": ("Doppler and moderator", [
+        "ρ_M = α_M (T_m - T_m,ref)", "ρ_D = α_D (T_f - T_f,ref)     (or in √T_f)", "ρ = ρ_D + ρ_M"]),
+    "SeaCore.Reactor.Components.ControlRods": ("Rate-limited rods, S-shaped worth", [
+        "|dz/dt| ≤ v_max towards z_cmd", "scram: dz/dt = -v_scram after the release delay", "ρ = W [z - sin(2πz)/(2π)]"]),
+    "SeaCore.Reactor.Components.ScramLogic": ("Latching trip", [
+        "high power:  n > n_max", "high outlet temperature:  T > T_max", "low flow:  m/m_nom < minimum", "or manual"]),
+    "SeaCore.Controls.PIAntiWindup": ("PI with back-calculation", [
+        "y = k e + I, limited to [yMin, yMax]", "dI/dt = k/Ti e + (y_applied - k e - I)/T_t"]),
+    "SeaCore.Controls.PressureController": ("Pressurizer pressure", [
+        "heaters = Q0 + k_h (p_ref - p), limited to [0, Q_max]", "spray = k_s (p - p_ref - band), limited to [0, 1]"]),
+    "SeaCore.Controls.TGSpeedController": ("Turbine governor with droop", [
+        "opening = a0 + b (ω_ref - ω)/(droop ω_ref) + correction", "limited to [0.02, 1]"]),
+    "SeaCore.Controls.FrequencyController": ("Secondary frequency control", [
+        "dx/dt = k (ω_ref - ω)/(ω_ref Ti)", "correction = x, limited to ±0.5"]),
+    "SeaCore.Controls.Protections": ("Scram signals of the two-loop plant", [
+        "pressurizer pressure out of range", "low level in a steam generator", "turbine trip", "each after a delay"]),
+    "SeaCore.Controls.ProtectionsIPWR": ("Scram signals of the iPWR", [
+        "pressurizer pressure out of range", "low superheat in a module in service", "turbine trip", "each after a delay"]),
+    "SeaCore.Controls.RodWithdrawalBlock": ("Rod withdrawal prohibit", [
+        "block if the filtered start-up rate > limit,", "until it falls below the release value", "blocked: z_cmd = min(z_cmd, z)"]),
+    "SeaCore.Controls.EmergencyLogic": ("Emergency sequence", [
+        "turbine trip = scram + delay", "emergency = turbine trip or low frequency", "diesel start = emergency"]),
+    "SeaCore.Controls.BatteryManagement": ("Load levelling", [
+        "P_TG follows the load with a limited rate", "P_ref = measured load - P_TG", "anti-windup on the power really delivered"]),
+}
+_P = (150, 470)     # bordi del riquadro delle equazioni
+for _k, (_t, _e) in FOGLI.items():
+    SCHEMI[_k] = {"bordi": (-140, -140, 490, 140), "posti": {}, "via": {}, "icona": True, "zone": [(_P[0] - 10, 96, _P[1] + 10, 60 - 22 * len(_e), "", _GRIGIO)],
+                  "righe": [(_P[0], 88, _P[1], 72, _t, True), *((_P[0], 58 - 22 * i, _P[1], 42 - 22 * i, x, False) for i, x in enumerate(_e))]}
+
+
 def anteprima(src, uscita) -> None:
     """PNG degli schemi (riquadri al posto delle icone), per sistemare le posizioni senza aprire OMEdit."""
     import matplotlib
@@ -140,6 +262,12 @@ def anteprima(src, uscita) -> None:
             ax.text(a + 4, b - 10, s, weight="bold", size=8)
         for p in d.get("tratteggi", []):
             ax.plot(*zip(*p), "b--", lw=0.7)
+        for x, y in d.get("cerchi", []):
+            ax.add_patch(plt.Circle((x, y), 8, fc="white", ec="b"))
+        for a, b, e, h, s in d.get("testi", []):
+            ax.text((a + e) / 2, (b + h) / 2, s, ha="center", va="center", size=8)
+        for a, b, e, h, s, gr in d.get("righe", []):
+            ax.text(a, (b + h) / 2, s, va="center", size=9, weight="bold" if gr else "normal")
         for _, p, c in g.collegamenti(k, t):
             ax.plot(*zip(*p), color=[v / 255 for v in c], lw=1.4)
         tipi = g.tipo_istanze(t)

@@ -40,7 +40,20 @@ equation
       Rectangle(extent={{-52,20},{-38,-35}}, lineColor={0,0,0}, fillColor={90,90,90}, fillPattern=FillPattern.Solid),
       Rectangle(extent={{-7,20},{7,-35}}, lineColor={0,0,0}, fillColor={90,90,90}, fillPattern=FillPattern.Solid),
       Rectangle(extent={{38,20},{52,-35}}, lineColor={0,0,0}, fillColor={90,90,90}, fillPattern=FillPattern.Solid),
-      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}),
+      Text(extent={{-150,150},{150,110}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-140,-140},{490,140}}), graphics={Rectangle(extent={{140,96},{480,-6}}, lineColor={246,246,246}, fillColor={246,246,246}, fillPattern=FillPattern.Solid, radius=8),
+      Rectangle(extent={{-100,100},{100,-100}}, lineColor={0,0,127}, fillColor={255,255,255}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-52,90},{-38,-20}}, lineColor={0,0,0}, fillColor={90,90,90}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-7,90},{7,-20}}, lineColor={0,0,0}, fillColor={90,90,90}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{38,90},{52,-20}}, lineColor={0,0,0}, fillColor={90,90,90}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-60,20},{60,-85}}, lineColor={0,0,0}, fillColor={255,235,200}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-52,20},{-38,-35}}, lineColor={0,0,0}, fillColor={90,90,90}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-7,20},{7,-35}}, lineColor={0,0,0}, fillColor={90,90,90}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{38,20},{52,-35}}, lineColor={0,0,0}, fillColor={90,90,90}, fillPattern=FillPattern.Solid),
+      Text(extent={{150,88},{470,72}}, textColor={0,0,127}, textString="Rate-limited rods, S-shaped worth", textStyle={TextStyle.Bold}, horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,58},{470,42}}, textColor={0,0,0}, textString="|dz/dt| ≤ v_max towards z_cmd", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,36},{470,20}}, textColor={0,0,0}, textString="scram: dz/dt = -v_scram after the release delay", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,14},{470,-2}}, textColor={0,0,0}, textString="ρ = W [z - sin(2πz)/(2π)]", horizontalAlignment=TextAlignment.Left)}),
     Documentation(info="<html>
 <p>S-shaped integral curve: rho(z) = W_tot*(z - sin(2*pi*z)/(2*pi)), i.e. differential worth
 proportional to sin^2(pi*z) (maximum at mid-stroke, zero at the ends).</p>

@@ -38,7 +38,16 @@ equation
       Rectangle(extent={{-58,88},{-32,-88}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid, radius=6),
       Rectangle(extent={{-13,88},{13,-88}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid, radius=6),
       Rectangle(extent={{32,88},{58,-88}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid, radius=6),
-      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}),
+      Text(extent={{-150,-110},{150,-150}}, textColor={0,0,255}, textString="%name")}), 
+    Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-140,-140},{490,140}}), graphics={Rectangle(extent={{140,96},{480,-6}}, lineColor={246,246,246}, fillColor={246,246,246}, fillPattern=FillPattern.Solid, radius=8),
+      Rectangle(extent={{-80,100},{80,-100}}, lineColor={0,0,0}, fillColor={135,135,135}, fillPattern=FillPattern.Solid, radius=20),
+      Rectangle(extent={{-58,88},{-32,-88}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid, radius=6),
+      Rectangle(extent={{-13,88},{13,-88}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid, radius=6),
+      Rectangle(extent={{32,88},{58,-88}}, lineColor={255,127,80}, fillColor={255,127,80}, fillPattern=FillPattern.Solid, radius=6),
+      Text(extent={{150,88},{470,72}}, textColor={0,0,127}, textString="Lumped fuel, gap and cladding, N axial nodes", textStyle={TextStyle.Bold}, horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,58},{470,42}}, textColor={0,0,0}, textString="C/N dT_i/dt = f_i P + Q_i", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,36},{470,20}}, textColor={0,0,0}, textString="Q_i = UA/N (T_coolant,i - T_i)", horizontalAlignment=TextAlignment.Left),
+      Text(extent={{150,14},{470,-2}}, textColor={0,0,0}, textString="T_mean = Σ f_i T_i", horizontalAlignment=TextAlignment.Left)}),
     Documentation(info="<html>
 <p>Each node i: C/n*dT_i/dt = forma_i*P - UA/n*(T_i - T_coolant_i).
 Capacity and conductance are distributed uniformly; the power follows the axial shape.

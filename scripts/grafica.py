@@ -467,6 +467,9 @@ MSL = {"Inertia": {"flange_a": rot(-100, 0), "flange_b": rot(100, 0)}, "Ground":
        **{k: {"port_a": fl(-100, 0), "port_b": fl(100, 0), "opening": ing(0, 80)} for k in ("ValveLinear", "ValveIncompressible", "ValveCompressible")},
        "PrescribedHeatFlow": {"Q_flow": ing(-100, 0), "port": q(100, 0)}, "LimPID": {"u_s": ing(-120, 0), "u_m": ing(0, -120), "y": usc(110, 0)}, "Gain": {"u": ing(-120, 0), "y": usc(110, 0)},
        "RotationalEMF": {**{"p": el(0, 100), "n": el(0, -100)}, "flange": rot(100, 0), "support": rot(-100, 0)}, "Resistor": {"p": el(-100, 0), "n": el(100, 0)}, "Fixed": {"flange": rot(0, 0)},
+       "ThermalConductor": {"port_a": q(-100, 0), "port_b": q(100, 0)}, "PrescribedTemperature": {"T": ing(-120, 0), "port": q(100, 0)}, "HeatCapacitor": {"port": q(0, -100)},
+       "Mass": {"flange_a": (-100, 0, 10, 10, 0, "tra"), "flange_b": (100, 0, 10, 10, 0, "tra")}, "Force": {"flange": (100, 0, 10, 10, 0, "tra")},
+       "Feedback": {"u1": ing(-80, 0), "u2": ing(0, -80), "y": usc(90, 0)}, "TransferFunction": {"u": ing(-120, 0), "y": usc(110, 0)},
        "Torque": {"flange": rot(100, 0)}, "IdealClosingSwitch": {"p": el(-100, 0), "n": el(100, 0)}}
 BUS, MASSA = -60, -130      # quote del quadro e del ritorno comune nello schema
 POSTI_COMUNI = {
@@ -638,7 +641,7 @@ def collegamenti(classe, t):
         return None
     for s, e in istruzioni(m):
         k = chiave_connect(m[s:e])
-        if k:
+        if k and not d.get("icona"):        # componenti elementari: solo connettori condizionali, non disegnati
             (a, col), (b, _) = porta(k[0]), porta(k[1])
             out.append((k, percorso(a, b, via(k)), col))
     return out
@@ -661,6 +664,10 @@ def grafica_schema(classe, t):
         forme.append(ret(x1, y1, x2, y2, f, f, r=8))
         if s:
             forme.append(txt(x1 + 4, y1 - 2, x1 + 4 + 5 * len(s), y1 - 13, s, (70, 70, 70), grassetto=True))
+    if d.get("icona"):
+        forme += [x for x in CLASSI[classe][0] if "%name" not in x]
+    forme += [ell(x - 8, y + 8, x + 8, y - 8, (0, 0, 127)) for x, y in d.get("cerchi", [])] + [txt(x - 6, y + 7, x + 6, y - 7, "+", (0, 0, 127)) for x, y in d.get("cerchi", [])]
+    forme += [txt(x1, y1, x2, y2, s, (0, 0, 127) if grassetto else NERO, grassetto=grassetto)[:-1] + ", horizontalAlignment=TextAlignment.Left)" for x1, y1, x2, y2, s, grassetto in d.get("righe", [])]
     forme += [txt(*z) for z in d.get("testi", [])] + [lin(p, TIPI["r"], 0.25, stile="Dash") for p in d.get("tratteggi", [])]
     g["classe"] = [[f"Diagram(coordinateSystem(preserveAspectRatio=true, {ext(*d['bordi'])})" + (f", graphics={{" + ",\n      ".join(forme) + "}" if forme else "") + ")"]]
     return g
