@@ -3,7 +3,8 @@
 This document describes, component by component, what each class of the `SeaCore` library does, its
 connectors (inputs and outputs), its main parameters and the equations that govern it. It is written from the
 source code in `src/SeaCore/` (library classes only; test models in the `Examples` sub-packages are listed at
-the end of each package). Where the code and this document disagree, the code is right: please report it.
+the end of each package). The variant `SeaCoreTP`, on ThermoPower and TANDEM, is documented in
+`docs/SEACORETP.md`. Where the code and this document disagree, the code is right: please report it.
 
 Companion documents: `docs/USER_GUIDE.md` (installation, running, building models), `docs/ASSUMPTIONS.md`
 (assumption IDs `A-*` and the index of all `Data` parameters), `docs/REFERENCES.md` (reference IDs `REF-*`).

@@ -4,10 +4,16 @@
 reactor core to the propeller and the electrical loads: neutronics, thermal-hydraulics, two-phase flow, steam cycle,
 ship grid, propulsion and controls. It depends on the **Modelica Standard Library (MSL) 4.0.0 only**.
 
-A second package, **`SeaCoreTP`**, has the same plants and scenarios built on ThermoPower 3.2 and TANDEM v1.1. This guide
-describes `SeaCore`; what changes with `SeaCoreTP` is in [`docs/SEACORETP.md`](SEACORETP.md).
+The library has two variants, in separate packages with the same plants, scenarios and design data:
 
-It contains two complete turbo-electric ships built from the same components:
+* **`SeaCore`**, the light one: its own components, with the MSL as the only dependency. Start here.
+* **`SeaCoreTP`**, which extends ThermoPower 3.2 and TANDEM v1.1 to a moving ship. It is meant for users of those
+  libraries and for checking a result with a second implementation. It needs SeaCore, ThermoPower and TANDEM.
+
+This guide describes `SeaCore`. How the two differ, and what changes with `SeaCoreTP`, is in
+[`docs/SEACORETP.md`](SEACORETP.md).
+
+`SeaCore` contains two complete turbo-electric ships built from the same components:
 
 * **`Plant.IPWRShip`** — an integral PWR (iPWR): core, chimney, two helical once-through steam-generator modules,
   four canned pumps and the pressuriser in one vessel; superheated steam; no steam-generator level.

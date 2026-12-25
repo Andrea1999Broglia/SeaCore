@@ -1,12 +1,28 @@
 # SeaCoreTP: the ThermoPower and TANDEM variant of SeaCore
 
 `SeaCoreTP` is a second implementation of the plants of `SeaCore`. The core, the reactor vessel, the turbine line and
-the valves are built on **ThermoPower 3.2** and **TANDEM v1.1** instead of the Modelica Standard Library (MSL). Ship
-motion, propulsion, grid, battery, controls and protections are those of SeaCore, reused through the dependency.
+the valves are built on **ThermoPower 3.2** and **TANDEM v1.1** instead of SeaCore's own components, which need only the
+Modelica Standard Library (MSL). Ship motion, propulsion, grid, battery, controls and protections are those of SeaCore,
+reused through the dependency.
 
-The two variants are separate packages with the same plants, scenario names, data and main result variables. Choose
-`SeaCore` for a library that needs only the MSL. Choose `SeaCoreTP` to work with ThermoPower and TANDEM components on a
-moving ship, or to compare two implementations of the same plant.
+The two variants are separate packages with the same plants, scenario names, design data and main result variables.
+
+* **`SeaCore` is the light variant.** Its components are written for this library, and the MSL is the only dependency.
+  Use it to run the ships, to learn the library or to modify its equations.
+* **`SeaCoreTP` extends existing libraries.** ThermoPower is an established open library for thermal power plants;
+  TANDEM, built in part on it, models small modular reactors in hybrid energy systems. SeaCoreTP adds what a ship needs:
+  the effective gravity in roll, pitch and heave, and components that keep working when the flow reverses or stops. Use
+  it if you already work with these libraries, or to check a result with a second implementation.
+
+Three points to know before choosing:
+
+* **SeaCoreTP is not standalone.** It needs SeaCore as well as ThermoPower and TANDEM.
+* **Lighter does not mean faster.** SeaCoreTP has more equations (6608 against 4862 for the two-loop ship at steady
+  state, 11 695 against 10 170 for the iPWR ship). In our OpenModelica 1.27.1 runs its two-loop ship still took less time
+  than the SeaCore one in all eight scenarios, and its iPWR ship more time in all but the blackout. The runs shared the
+  machine with others, so this is an indication and not a benchmark.
+* **Agreement between the variants is not a fully independent check.** They share the classes marked SeaCore in
+  section 2, among them the steam-generator module of the default iPWR ship.
 
 This page is the register of the variant. It defines every ID used in the code and in the tests: design choices
 (`TP-D-*`), assumptions (`A-TP-*`), departures from the unchanged use of ThermoPower and TANDEM (`MT-*`), limitations
