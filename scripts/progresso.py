@@ -41,7 +41,7 @@ def processi():
         except OSError:
             continue
         p = Path(exe)
-        if p.is_relative_to(BUILD) and p.name.startswith("SeaCore."):
+        if p.is_relative_to(BUILD) and p.name.startswith(("SeaCore.", "SeaCoreTP.")):
             avvio = int(stat.rsplit(")", 1)[1].split()[19]) / hz
             r = next((x[3:] for x in argv if x.startswith("-r=")), None)
             csv = cwd / r if r else p.parent / f"{p.name}_res.csv"

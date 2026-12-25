@@ -15,6 +15,7 @@ Uso: python3 scripts/risultati.py <gruppo>|all [--modello NomeCorto] [--riusa] [
 """
 import argparse
 import datetime
+import functools
 import hashlib
 import json
 import os
@@ -27,7 +28,7 @@ from pathlib import Path
 import pandas as pd
 
 from grafica import togli
-from sim import ROOT, riusabile
+from sim import ROOT, pacchetti_src, riusabile
 
 DATI = ROOT / "build" / "risultati"
 PN = "SeaCore"
@@ -104,6 +105,8 @@ GRUPPI = {
 }
 # Gruppi i cui dati sono tabelle prodotte da uno script (che fa le sue simulazioni): script, tabella prodotta
 GRUPPI_SCRIPT = {}
+# Opzioni dell'eseguibile con cui i test lanciano alcuni modelli: genera() le passa a run.sh (SIM_FLAGS)
+SIM_FLAGS_MODELLO = {}
 
 
 
@@ -132,10 +135,19 @@ def solo_codice(testo: str) -> str:
     return " ".join("".join(out).split())
 
 
-def hash_src() -> str:
-    """Hash del codice dei file di src/ che definiscono i modelli (.mo senza commenti, stringhe e grafica, package.order)."""
+def hash_src(modello: str | None = None) -> str:
+    return _hash_pacchetti(tuple(pacchetti_src(modello or PN)))
+
+
+@functools.lru_cache(maxsize=None)
+def _hash_pacchetti(pacchetti: tuple) -> str:
+    """Hash del codice dei file di src/ che definiscono i modelli (.mo senza commenti, stringhe e grafica
+    (Icon, Placement, Diagram, Line: scripts/grafica.py), package.order).
+    Di src/SeaCore/ per i modelli di SeaCore (e senza modello); per quelli del package parallelo SeaCoreTP, che
+    dipende anche da SeaCore, di src/SeaCore/ e src/SeaCoreTP/ (sim.pacchetti_src). ThermoPower e TANDEM sono fissati
+    al commit di scripts/tandem.py."""
     h = hashlib.sha1()
-    for p in sorted((ROOT / "src").rglob("*")):
+    for p in sorted(f for d in pacchetti for f in d.rglob("*")):
         if p.is_file() and (p.suffix == ".mo" or p.name == "package.order"):
             h.update(str(p.relative_to(ROOT)).encode())
             h.update(solo_codice(togli(p.read_text())).encode() if p.suffix == ".mo" else p.read_bytes())
@@ -144,7 +156,7 @@ def hash_src() -> str:
 
 def commit() -> str:
     r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True)
-    sporco = subprocess.run(["git", "status", "--porcelain", "src"], cwd=ROOT, capture_output=True, text=True).stdout
+    sporco = subprocess.run(["git", "status", "--porcelain", "src/SeaCore"], cwd=ROOT, capture_output=True, text=True).stdout
     return r.stdout.strip() + ("+modifiche" if sporco.strip() else "")
 
 
@@ -181,7 +193,7 @@ def _genera_script(gruppo: str, riusa: bool) -> None:
         df.to_csv(cartella / f"{nome}.csv.gz", index=False)
         meta[nome] = {"modello": modello, "script": script, "riusa": riusa,
                       "data": datetime.datetime.now().isoformat(timespec="seconds"), "commit": commit(),
-                      "hash_src": hash_src(), "experiment": esperimento(modello), "colonne": len(df.columns),
+                      "hash_src": hash_src(modello), "experiment": esperimento(modello), "colonne": len(df.columns),
                       "righe": len(df)}
         (cartella / "meta.json").write_text(json.dumps(meta, indent=1))
 
@@ -221,7 +233,8 @@ def genera(gruppo: str, modelli=None, riusa: bool = False, da_build: bool = Fals
             raise RuntimeError(f"{modello} è già in simulazione in build/ (scripts/progresso.py): aspetta che finisca "
                                "invece di rilanciarlo, due run dello stesso modello si sovrascrivono il CSV")
         else:
-            r = subprocess.run([str(ROOT / "scripts" / "run.sh"), modello], capture_output=True, text=True)
+            env = dict(os.environ, SIM_FLAGS=SIM_FLAGS_MODELLO[modello]) if modello in SIM_FLAGS_MODELLO else None
+            r = subprocess.run([str(ROOT / "scripts" / "run.sh"), modello], capture_output=True, text=True, env=env)
         if r.returncode != 0:
             print(r.stdout[-3000:])
             raise RuntimeError(f"run.sh non è riuscito per {modello}")
@@ -236,7 +249,7 @@ def genera(gruppo: str, modelli=None, riusa: bool = False, da_build: bool = Fals
         df.columns = [c.strip('"').removeprefix("impianto.") for c in df.columns]
         df.to_csv(cartella / f"{corto(modello)}.csv.gz", index=False)
         meta[corto(modello)] = {"modello": modello, "data": datetime.datetime.now().isoformat(timespec="seconds"),
-                                "commit": commit(), "hash_src": hash_src(), "experiment": esperimento(modello),
+                                "commit": commit(), "hash_src": hash_src(modello), "experiment": esperimento(modello),
                                 "colonne": len(df.columns), "righe": len(df)}
         (cartella / "meta.json").write_text(json.dumps(meta, indent=1))
         print(f"      {len(df.columns)} colonne, {len(df)} righe", flush=True)
@@ -251,7 +264,7 @@ def carica(gruppo: str, nome: str, rigenera: bool = False) -> pd.DataFrame:
     if rigenera or not f.exists():
         genera(gruppo, [nome], da_build=not rigenera)
     info = _meta(gruppo).get(nome, {})
-    if info.get("hash_src") != hash_src():
+    if info.get("hash_src") != hash_src(info.get("modello")):
         warnings.warn(f"{gruppo}/{nome}: dati generati con un src diverso da quello attuale "
                       f"(commit {info.get('commit')}, {info.get('data')}): rigenerali", stacklevel=2)
     df = pd.read_csv(f)
@@ -281,8 +294,7 @@ def registro(percorso: str, ids: str) -> pd.DataFrame:
 
 def provenienza(gruppo: str) -> pd.DataFrame:
     """Tabella di provenienza dei dati di un gruppo (per la cella finale dei notebook)."""
-    h = hash_src()
-    righe = [{"model": k, "generated": v["data"], "commit": v["commit"], "up to date": v["hash_src"] == h,
+    righe = [{"model": k, "generated": v["data"], "commit": v["commit"], "up to date": v["hash_src"] == hash_src(v["modello"]),
               **{k2: v["experiment"].get(k2) for k2 in ("StopTime", "Tolerance")}} for k, v in _meta(gruppo).items()]
     return pd.DataFrame(righe)
 
@@ -293,10 +305,11 @@ def equivalente(vecchio: str, motivo: str, escludi: list[str] | None = None) -> 
     Per modifiche di src/ che non cambiano i risultati dei modelli già simulati (nuove classi, parametri con lo stesso
     valore), verificate a parte: evita di rilanciare ore di simulazione per avere dati identici. `escludi` ("gruppo/nome
     corto") sono i dati dei modelli modificati, che restano obsoleti e vanno rigenerati."""
-    h, n, escludi = hash_src(), 0, set(escludi or [])
+    n, escludi = 0, set(escludi or [])
     for g in GRUPPI | GRUPPI_SCRIPT:
         meta = _meta(g)
         for nome, v in meta.items():
+            h = hash_src(v["modello"])
             if v["hash_src"] == vecchio and f"{g}/{nome}" not in escludi:
                 v.setdefault("equivalenze", []).append({"da": vecchio, "a": h, "motivo": motivo, "commit": commit(),
                                                         "data": datetime.datetime.now().isoformat(timespec="seconds")})
@@ -304,7 +317,7 @@ def equivalente(vecchio: str, motivo: str, escludi: list[str] | None = None) -> 
                 n += 1
         if meta:
             (DATI / g / "meta.json").write_text(json.dumps(meta, indent=1))
-    print(f"{n} dati dichiarati equivalenti: {vecchio} -> {h}")
+    print(f"{n} dati dichiarati equivalenti a partire da {vecchio}")
     return 0
 
 
@@ -324,12 +337,13 @@ def main() -> int:
     if a.equivalente:
         return equivalente(*a.equivalente, a.escludi)
     if a.elenco:
-        h = hash_src()
         for g, mod in (GRUPPI | GRUPPI_SCRIPT).items():
             meta = _meta(g)
             print(g)
             for m in mod:
-                stato = "mancante" if corto(m) not in meta else ("ok" if meta[corto(m)]["hash_src"] == h else "OBSOLETO")
+                info = meta.get(corto(m))
+                stato = ("mancante" if info is None else
+                         "ok" if info["hash_src"] == hash_src(info.get("modello", m)) else "OBSOLETO")
                 print(f"   {corto(m):32s} {stato}")
         return 0
     for g in (GRUPPI | GRUPPI_SCRIPT) if a.gruppo == "all" else [a.gruppo]:

@@ -36,6 +36,22 @@ if [[ -n "$STOP" && ! "$STOP" =~ ^[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?$ ]]; then
   exit 2
 fi
 
+# Dipendenze caricate prima del package (righe di loadFile nello script omc). SeaCoreTP (docs/SEACORETP.md):
+# ThermoPower 3.2 e TANDEM v1.1 (scaricati da scripts/tandem.py in build/tandem/) e SeaCore, caricati con uses=false
+# (TANDEM dichiara anche Buildings e altre librerie che SeaCoreTP non usa). Gli altri package: nessuna.
+DEPS=()
+if [[ "$PKG" == "SeaCoreTP" ]]; then
+  TP_FILE="$(python3 "$ROOT/scripts/tandem.py" | tail -1)" || { echo "=== FALLITO: TANDEM/ThermoPower non scaricati o modificati (scripts/tandem.py) ===" >&2; exit 1; }
+  DEPS=("$TP_FILE" "$(dirname "$(dirname "$(dirname "$TP_FILE")")")/TANDEM/package.mo" "$ROOT/src/SeaCore/package.mo")
+fi
+LOAD_DEPS=""
+for d in "${DEPS[@]}"; do
+  LOAD_DEPS+="if not loadFile(\"$d\", uses=false) then
+  print(\"@@FAIL load $(basename "$(dirname "$d")")\\n\"); print(getErrorString()); exit(1);
+end if;
+"
+done
+
 mkdir -p "$BUILD"
 cd "$BUILD"
 
@@ -53,7 +69,7 @@ print("@@STEP load\n");
 if not loadModel(Modelica, {"$MSL_VERSION"}) then
   print("@@FAIL load MSL\n"); print(getErrorString()); exit(1);
 end if;
-if not loadFile("$PKG_FILE") then
+${LOAD_DEPS}if not loadFile("$PKG_FILE") then
   print("@@FAIL load package\n"); print(getErrorString()); exit(1);
 end if;
 print(getErrorString());

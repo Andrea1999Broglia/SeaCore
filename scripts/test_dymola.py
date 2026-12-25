@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
-"""Portability of SeaCore to Dymola (to_do §13 "Prova in Dymola"): pedantic check, translation and simulation of the
+"""Portability of SeaCore to Dymola: pedantic check, translation and simulation of the
 Examples in Dymola, and comparison of the trajectories with the OpenModelica results in build/.
+
+With --tp the same for the Examples of SeaCoreTP (user's rule of 2026-12-12: every SeaCoreTP model is at least
+tried in Dymola, the outcome recorded even when it fails): ThermoPower 3.2 and TANDEM v1.1 from build/tandem/ (checked
+by scripts/tandem.py), SeaCore and SeaCoreTP are copied to the Windows folder and opened in this order, as run.sh loads
+them in omc. An OpenModelica run whose only simflag is -noHomotopyOnFirstTry (A-TP-NUM-08, -11: initialisation path
+only) is compared like the others.
 
 For each example (models in the Examples sub-packages with an experiment annotation):
 - the library in src/SeaCore is copied to a Windows folder (Dymola compiles on the Windows file system);
@@ -13,7 +19,7 @@ For each example (models in the Examples sub-packages with an experiment annotat
   (scale = max(ptp, 1e-3 |y|max, 1e-4 in SI units)); the RMS over time is the measure, the maximum is reported (it is dominated by
   the events, which the two solvers locate at slightly different times); the samples within 1.5 output intervals of
   an event (times duplicated in either file) are excluded; not compared: h_outflow of the ports and the net balances
-  of the volumes (mb_flow, Hb_flow, dM_r), see ESCLUSE.
+  of the volumes (mb_flow, Hb_flow, dM_r, dE_dt, dM_dt), see ESCLUSE.
 
 LICENZA for a model: Dymola refuses it as "too complex for the current license" (size limit of the licence, not a
 portability result; counted apart, not as FAIL).
@@ -21,19 +27,31 @@ PASS for a model: check and simulation successful and normalised RMS error below
 compared variables. Summary in build/dymola/riepilogo.csv (rows of the models run replaced, the others kept), Dymola
 logs and results in the Windows folder.
 
-Usage: python3 scripts/test_dymola.py [filtro ...] [--navi] [--solo-check] [--soglia S] [--timeout T] [--riusa]
+SCADUTO for a model: the simulation did not end within --timeout; only its dymosim is killed and the partial result is
+compared up to the time reached (t_raggiunto in the summary). Counted apart; the script fails as for a FAIL.
+
+Usage: python3 scripts/test_dymola.py [filtro ...] [--tp] [--navi] [--solo-check] [--soglia S] [--timeout T] [--stop S]
+                                      [--paralleli N] [--senza-confronto] [--riusa]
   filtro       substrings of the model names (all the examples if absent; the ships Plant.* and ControlsIPWR only
-               with --navi)
+               with --navi); a filter ending in $ matches the end of the name
+               (ContainerShip.Scram$: not ScramIPWR)
+  --tp         the Examples of SeaCoreTP instead of those of SeaCore
   --solo-check pedantic check only (no simulation)
+  --stop S     stopTime at most S s (a first stretch of the slow ships: initialisation and the start compared)
+  --paralleli N  N Dymola processes at a time (default 1; the network licence allowed at least 2)
+  --senza-confronto  Dymola runs only, comparison left to a later --riusa (outcome SIMULATO: e.g. while the
+               OpenModelica results are being regenerated, or to spare memory when the ship CSVs are large)
   --riusa      reuse the Dymola results already in the Windows folder (comparison only)
 Requires Dymola 2025x on Windows with a valid licence (network licence: VPN connected).
 """
+import concurrent.futures
 import pathlib
 import re
 import shutil
 import subprocess
 import sys
 import time
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -44,25 +62,43 @@ DYMOLA = pathlib.Path("/mnt/c/Program Files/Dymola 2025x/bin64/Dymola.exe")
 WIN_DIR = "C:/Users/andre/SeaCore_dymola"
 WSL_DIR = pathlib.Path("/mnt/c/Users/andre/SeaCore_dymola")
 OUT = ROOT / "build" / "dymola"
-PESANTI = ("SeaCore.Plant.", "SeaCore.Controls.Examples.ControlsIPWR")
+PESANTI = ("SeaCore.Plant.", "SeaCore.Controls.Examples.ControlsIPWR", "SeaCoreTP.Plant.")
+# Libraries opened before each model, in order (as the loadFile lines of run.sh): name of the folder in WIN_DIR
+LIBRERIE = {"SeaCore": ["SeaCore"], "SeaCoreTP": ["ThermoPower", "TANDEM", "SeaCore", "SeaCoreTP"]}
+# simflags of the OpenModelica run that change only the initialisation path, not the model: comparison kept
+FLAGS_SOLO_INIZIALIZZAZIONE = {"-noHomotopyOnFirstTry"}
 # Variables not compared: outflow enthalpies of the ports (meaningful only when the fluid leaves through them; at zero or
-# entering flow each tool sets them differently) and net balances of the volumes (mb_flow, Hb_flow, dM_r: zero at
-# steady state, the comparison would measure numerical noise)
-ESCLUSE = re.compile(r"h_outflow|\bmb_flow|\bHb_flow|\bdM_r\b")
+# entering flow each tool sets them differently) and net balances of the volumes (mb_flow, Hb_flow, dM_r, and dE_dt,
+# dM_dt of the SeaCoreTP/ThermoPower volumes: zero at steady state, the comparison would measure numerical noise)
+ESCLUSE = re.compile(r"h_outflow|\bmb_flow|\bHb_flow|\bdM_r\b|\bdE_dt\b|\bdM_dt\b")
 SCALA_MIN = 1e-4  # absolute floor of the normalisation scale (SI units): quantities that stay below it are noise
 
 
+def annotazione_experiment(f):
+    """experiment annotation of the model in f, or the one inherited from a base model in the same folder (as omc and
+    Dymola do: e.g. LoopPrimarySteamFlowControlSavannah); None if absent."""
+    t = f.read_text()
+    m = re.search(r"experiment\s*\(([^)]*)\)", t)
+    if m:
+        return m.group(1)
+    for base in re.findall(r"^\s*extends\s+([\w.]+)", t, re.M):
+        g = f.with_name(base.split(".")[-1] + ".mo")
+        if g != f and g.exists() and (e := annotazione_experiment(g)):
+            return e
+    return None
+
+
 def esempi():
-    """Examples with an experiment annotation: name -> dict(StartTime, StopTime, Tolerance, Interval)."""
+    """Examples with an experiment annotation (own or inherited): name -> dict(StartTime, StopTime, Tolerance, Interval)."""
     out = {}
     for f in sorted((ROOT / "src").rglob("Examples/**/*.mo")):
         t = f.read_text()
         if f.name == "package.mo" or re.search(r"^\s*partial\s+model", t, re.M):
             continue
-        m = re.search(r"experiment\s*\(([^)]*)\)", t)
-        if not m:
+        e = annotazione_experiment(f)
+        if e is None:
             continue
-        exp = {k: float(v) for k, v in re.findall(r"(\w+)\s*=\s*([-+0-9.eE]+)", m.group(1))}
+        exp = {k: float(v) for k, v in re.findall(r"(\w+)\s*=\s*([-+0-9.eE]+)", e)}
         out[".".join(f.relative_to(ROOT / "src").with_suffix("").parts)] = exp
     return out
 
@@ -84,8 +120,16 @@ def script_dymola(model, exp, stop, solo_check):
         "Advanced.TranslationInCommandLog = true;",
         "Advanced.PedanticModelica = true;",
         f'cd("{d}");',
-        f'ok = openModel("{WIN_DIR}/SeaCore/package.mo", changeDirectory=false);',
-        'Modelica.Utilities.Streams.print("@@open " + String(ok));',
+    ]
+    if model.startswith("SeaCoreTP."):
+        # TANDEM declares reactivity types with displayUnit "pcm", "pcm/K", "pcm/m" and "pcm/(kg/m3)", unknown to
+        # Dymola: the pedantic check stops on them. They are defined here, as a user would in displayunit.mos
+        righe += [f'defineUnitConversion("{u}", "pcm{s}", 1e5);'
+                  for u, s in (("1", ""), ("1/K", "/K"), ("1/m", "/m"), ("1/(kg/m3)", "/(kg/m3)"))]
+    for lib in LIBRERIE[model.split(".")[0]]:
+        righe += [f'ok = openModel("{WIN_DIR}/{lib}/package.mo", changeDirectory=false);',
+                  f'Modelica.Utilities.Streams.print("@@open_{lib} " + String(ok));']
+    righe += [
         f'ok = checkModel("{model}");',
         'Modelica.Utilities.Streams.print("@@check " + String(ok));',
     ]
@@ -114,11 +158,29 @@ def lancia(model, exp, stop, solo_check, timeout):
                        cwd=WSL_DIR, timeout=timeout, capture_output=True)
         scaduto = False
     except subprocess.TimeoutExpired:
-        # only the simulation executable is killed (Dymola then finishes the script); a Dymola window of the user stays
-        subprocess.run(["taskkill.exe", "/F", "/IM", "dymosim.exe"], capture_output=True)
+        # only the simulation executable of this model is killed (Dymola then finishes the script and writes the log):
+        # a Dymola window of the user and the simulations of other models running in parallel stay
+        ferma_dymosim(model)
         scaduto = True
         time.sleep(20)
     return time.time() - t0, scaduto
+
+
+def ferma_dymosim(model):
+    """Kill the dymosim.exe running from the folder of this model (identified by its executable path)."""
+    cartella = f"{WIN_DIR}/risultati/{model}/".replace("/", "\\")
+    comando = ("Get-CimInstance Win32_Process -Filter \"Name='dymosim.exe'\" | "
+               f"Where-Object {{ $_.ExecutablePath -like '{cartella}*' }} | "
+               "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }")
+    subprocess.run(["powershell.exe", "-NoProfile", "-Command", comando], cwd=WSL_DIR, capture_output=True,
+                   timeout=120)
+
+
+def tempo_raggiunto(model):
+    """Last simulated time written by Dymola in the log (None if absent)."""
+    f = WSL_DIR / "risultati" / model / "log.txt"
+    t = re.findall(r"Simulating: Time = ([-+0-9.eE]+) of", f.read_text(errors="replace")) if f.exists() else []
+    return float(t[-1]) if t else None
 
 
 def leggi_log(model):
@@ -165,8 +227,20 @@ def confronta(model, soglia, stop):
     dv, td = leggi_mat(mat)
     cols = [c.strip().strip('"') for c in pd.read_csv(csv, nrows=0).columns]
     comuni = [c for c in cols if c in dv and c != "time" and np.ndim(dv[c]) == 1 and not ESCLUSE.search(c)]
-    om = pd.read_csv(csv, usecols=lambda c: c.strip().strip('"') in set(comuni) | {"time"})
-    om.columns = [c.strip().strip('"') for c in om.columns]
+    # the OpenModelica file is read in chunks: only the rows up to the end of the Dymola result are kept (a ship CSV
+    # is 0.5-2 GB, a Dymola run of the first 60 s needs a few rows), the scale is accumulated on the whole trajectory
+    insieme = set(comuni) | {"time"}
+    pezzi, mn, mx, t_ultimo_om = [], None, None, None
+    for ch in pd.read_csv(csv, usecols=lambda c: c.strip().strip('"') in insieme, chunksize=2000):
+        ch.columns = [c.strip().strip('"') for c in ch.columns]
+        v = ch[comuni].to_numpy(dtype=float)
+        a, b = v.min(axis=0), v.max(axis=0)
+        mn, mx = (a, b) if mn is None else (np.minimum(mn, a), np.maximum(mx, b))
+        t_ultimo_om = float(ch["time"].iloc[-1])
+        pezzi.append(ch[ch["time"] <= td[-1] + 1e-9])
+    om = pd.concat(pezzi)
+    escursione = dict(zip(comuni, mx - mn))
+    massimo = dict(zip(comuni, np.maximum(np.abs(mn), np.abs(mx))))
     # events: times duplicated in either file (both tools store the values before and after the event)
     t_om = om["time"].to_numpy()
     eventi = np.union1d(t_om[1:][np.diff(t_om) == 0], td[1:][np.diff(td) == 0])
@@ -185,11 +259,10 @@ def confronta(model, soglia, stop):
     idx = len(td) - 1 - ultimo
     righe = []
     for c in comuni:
-        y_tutto = om[c].to_numpy(dtype=float)
-        yo = y_tutto[s]
+        yo = om[c].to_numpy(dtype=float)[s]
         yd = np.interp(to[s], td[idx], dv[c][idx])
         # scale on the whole OpenModelica trajectory, events included (not on the compared samples only)
-        scala = max(np.ptp(y_tutto), 1e-3*np.max(np.abs(y_tutto)), SCALA_MIN)
+        scala = max(escursione[c], 1e-3*massimo[c], SCALA_MIN)
         e = np.abs(yd - yo)/scala
         righe.append((c, float(np.sqrt(np.mean(e**2))), float(e.max()), float(yo[-1]), float(yd[-1])))
     r = pd.DataFrame(righe, columns=["variabile", "rms", "max", "finale_om", "finale_dymola"]).sort_values(
@@ -198,7 +271,7 @@ def confronta(model, soglia, stop):
     info = {"variabili": len(r), "oltre_soglia": int((r["rms"] > soglia).sum()),
             "rms_peggiore": float(r["rms"].iloc[0]) if len(r) else 0.0,
             "variabile_peggiore": r["variabile"].iloc[0] if len(r) else "",
-            "t_finale": tf, "t_finale_om": float(to[-1]), "t_finale_dymola": float(td[-1]),
+            "t_finale": tf, "t_finale_om": t_ultimo_om, "t_finale_dymola": float(td[-1]),
             "eventi": len(eventi), "campioni_esclusi": int((to <= tf + 1e-9).sum() - s.sum())}
     return info, ""
 
@@ -210,65 +283,111 @@ def salva_riepilogo(righe):
     nuovo = pd.DataFrame(righe)
     if f.exists():
         vecchio = pd.read_csv(f)
-        nuovo = pd.concat([vecchio[~vecchio["modello"].isin(nuovo["modello"])], nuovo]).sort_values("modello")
+        vecchio = vecchio[~vecchio["modello"].isin(nuovo["modello"])]
+        with warnings.catch_warnings():  # columns all-NA in one of the two (e.g. t_raggiunto of older rows)
+            warnings.simplefilter("ignore", FutureWarning)
+            nuovo = (pd.concat([vecchio, nuovo]) if len(vecchio) else nuovo).sort_values("modello")
     nuovo.to_csv(f, index=False)
+
+
+def esegui(model, exp, opz, solo_check, riusa, senza_confronto=False):
+    """Dymola run (or reuse) and comparison of one model: the row of the summary."""
+    stop_om, flags_om = run_om(model)
+    stop = stop_om if stop_om is not None else exp.get("StopTime", 1.0)
+    if opz["--stop"] is not None:
+        stop = min(stop, opz["--stop"])
+    durata, scaduto = (0.0, False) if riusa else lancia(model, exp, stop, solo_check, opz["--timeout"])
+    esiti, errori = leggi_log(model)
+    ok_check, ok_sim = esiti.get("check") == "true", esiti.get("simulate") == "true"
+    t_raggiunto = tempo_raggiunto(model)
+    riga = {"modello": model, "check": ok_check, "simulazione": ok_sim if not solo_check else None,
+            "durata_s": round(durata, 1), "scaduto": scaduto, "stopTime": stop, "t_raggiunto": t_raggiunto,
+            "errori": errori}
+    nota = ""
+    # a run stopped by --timeout is compared up to the time it reached (partial result, outcome SCADUTO)
+    if senza_confronto:
+        nota = "confronto rinviato (--senza-confronto): rifarlo con --riusa"
+    elif not solo_check and (ok_sim or scaduto):
+        if flags_om and set(flags_om.split()) - FLAGS_SOLO_INIZIALIZZAZIONE:
+            nota = f"confronto saltato: CSV di OpenModelica con simflags {flags_om}"
+        elif not (ROOT / "build" / f"{model}_res.csv").exists():
+            nota = "confronto saltato: CSV di OpenModelica assente"
+        else:
+            try:
+                info, nota = confronta(model, opz["--soglia"], stop)
+            except Exception as e:  # partial result file not readable
+                info, nota = None, f"confronto fallito: {e}"
+            if info:
+                riga.update(info)
+    riga["nota"] = nota
+    passa = ok_check and (solo_check or (ok_sim and not senza_confronto and riga.get("oltre_soglia", 0) == 0))
+    # model above the size limit of the Dymola licence: not a portability result, counted apart
+    licenza = "too complex for the current license" in errori
+    riga["esito"] = ("PASS" if passa else "LICENZA" if licenza else "SCADUTO" if scaduto and ok_check
+                     else "SIMULATO" if ok_sim and senza_confronto else "FAIL")
+    return riga
 
 
 def main() -> int:
     argv = sys.argv[1:]
-    opz = {"--soglia": 1e-2, "--timeout": 7200.0}
+    opz = {"--soglia": 1e-2, "--timeout": 7200.0, "--stop": None, "--paralleli": 1}
     for k in opz:
         if k in argv:
             i = argv.index(k)
             opz[k] = float(argv[i + 1])
             argv = argv[:i] + argv[i + 2:]
-    navi, solo_check, riusa = "--navi" in argv, "--solo-check" in argv, "--riusa" in argv
+    navi, solo_check, riusa, tp = "--navi" in argv, "--solo-check" in argv, "--riusa" in argv, "--tp" in argv
+    senza_confronto = "--senza-confronto" in argv
     filtri = [a for a in argv if not a.startswith("--")]
+    ignote = [a for a in argv if a.startswith("-")
+              and a not in ("--navi", "--solo-check", "--riusa", "--tp", "--senza-confronto")]
+    if ignote:  # --help included: an unknown option must not start the run of all the examples
+        print(__doc__ if ignote == ["--help"] else f"FAIL: opzioni sconosciute {ignote} (uso: --help)")
+        return 0 if ignote == ["--help"] else 1
     OUT.mkdir(parents=True, exist_ok=True)
+    pkg = "SeaCoreTP" if tp else "SeaCore"
     modelli = {m: e for m, e in esempi().items()
-               if (not filtri or any(f in m for f in filtri)) and (navi or not m.startswith(PESANTI))}
+               if m.split(".")[0] == pkg
+               and (not filtri or any(m.endswith(f[:-1]) if f.endswith("$") else f in m for f in filtri))
+               and (navi or not m.startswith(PESANTI))}
     if not riusa:
         if not DYMOLA.exists():
             print(f"FAIL: Dymola non trovato in {DYMOLA}")
             return 1
-        subprocess.run(["rsync", "-a", "--delete", f"{ROOT}/src/SeaCore/", f"{WSL_DIR}/SeaCore/"], check=True)
-    print(f"{len(modelli)} modelli; soglia RMS normalizzata {opz['--soglia']:g}")
-    riepilogo, falliti, oltre_licenza = [], 0, 0
-    for model, exp in modelli.items():
-        stop_om, flags_om = run_om(model)
-        stop = stop_om if stop_om is not None else exp.get("StopTime", 1.0)
-        durata, scaduto = (0.0, False) if riusa else lancia(model, exp, stop, solo_check, opz["--timeout"])
-        esiti, errori = leggi_log(model)
-        ok_check, ok_sim = esiti.get("check") == "true", esiti.get("simulate") == "true"
-        riga = {"modello": model, "check": ok_check, "simulazione": ok_sim if not solo_check else None,
-                "durata_s": round(durata, 1), "scaduto": scaduto, "stopTime": stop, "errori": errori}
-        nota = ""
-        if not solo_check and ok_sim:
-            if flags_om:
-                nota = f"confronto saltato: CSV di OpenModelica con simflags {flags_om}"
-            elif not (ROOT / "build" / f"{model}_res.csv").exists():
-                nota = "confronto saltato: CSV di OpenModelica assente"
-            else:
-                info, nota = confronta(model, opz["--soglia"], stop)
-                if info:
-                    riga.update(info)
-        riga["nota"] = nota
-        passa = ok_check and (solo_check or (ok_sim and riga.get("oltre_soglia", 0) == 0))
-        # model above the size limit of the Dymola licence: not a portability result, counted apart
-        licenza = "too complex for the current license" in errori
-        riga["esito"] = "PASS" if passa else "LICENZA" if licenza else "FAIL"
-        falliti += riga["esito"] == "FAIL"
-        oltre_licenza += licenza
-        riepilogo.append(riga)
-        dettaglio = (f"var {riga.get('variabili', '-')}, oltre soglia {riga.get('oltre_soglia', '-')}, "
-                     f"peggiore {riga.get('variabile_peggiore', '-')} ({riga.get('rms_peggiore', float('nan')):.1e})"
-                     if "variabili" in riga else nota or errori)
-        print(f"  {riga['esito']:4s} {model:65s} check {ok_check!s:5s} sim {ok_sim!s:5s} {durata:6.0f} s  {dettaglio}",
-              flush=True)
-        salva_riepilogo(riepilogo)
-    print(f"{'PASS' if falliti == 0 else 'FAIL'}: {len(modelli) - falliti - oltre_licenza}/{len(modelli)} PASS, "
-          f"{falliti} FAIL, {oltre_licenza} oltre il limite della licenza Dymola (build/dymola/riepilogo.csv)")
-    return 1 if falliti else 0
+        sorgenti = {"SeaCore": ROOT / "src/SeaCore", "SeaCoreTP": ROOT / "src/SeaCoreTP"}
+        if tp:
+            r = subprocess.run([sys.executable, str(ROOT / "scripts/tandem.py")], capture_output=True, text=True)
+            if r.returncode != 0:
+                print("FAIL: TANDEM/ThermoPower non scaricati o modificati (scripts/tandem.py)\n" + r.stdout + r.stderr)
+                return 1
+            thermopower = pathlib.Path(r.stdout.strip().splitlines()[-1]).parent
+            sorgenti |= {"ThermoPower": thermopower, "TANDEM": thermopower.parents[1] / "TANDEM"}
+        for lib in LIBRERIE[pkg]:
+            subprocess.run(["rsync", "-a", "--delete", f"{sorgenti[lib]}/", f"{WSL_DIR}/{lib}/"], check=True)
+    print(f"{len(modelli)} modelli; soglia RMS normalizzata {opz['--soglia']:g}"
+          + (f"; stopTime al massimo {opz['--stop']:g} s" if opz["--stop"] is not None else "")
+          + (f"; {int(opz['--paralleli'])} Dymola in parallelo" if opz["--paralleli"] > 1 else ""), flush=True)
+    riepilogo = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, int(opz["--paralleli"]))) as pool:
+        futuri = [pool.submit(esegui, m, e, opz, solo_check, riusa, senza_confronto) for m, e in modelli.items()]
+        for fut in concurrent.futures.as_completed(futuri):
+            riga = fut.result()
+            riepilogo.append(riga)
+            dettaglio = (f"var {riga.get('variabili', '-')}, oltre soglia {riga.get('oltre_soglia', '-')}, "
+                         f"peggiore {riga.get('variabile_peggiore', '-')} ({riga.get('rms_peggiore', float('nan')):.1e})"
+                         if "variabili" in riga else riga["errori"] if not riga["simulazione"] and riga["errori"]
+                         else riga["nota"] or riga["errori"])
+            if riga["scaduto"]:
+                dettaglio = f"scaduto a t = {riga['t_raggiunto']} di {riga['stopTime']:g} s; " + dettaglio
+            print(f"  {riga['esito']:4s} {riga['modello']:65s} check {riga['check']!s:5s} "
+                  f"sim {riga['simulazione']!s:5s} {riga['durata_s']:6.0f} s  {dettaglio}", flush=True)
+            salva_riepilogo(riepilogo)
+    conta = {k: sum(r["esito"] == k for r in riepilogo) for k in ("PASS", "FAIL", "SCADUTO", "LICENZA", "SIMULATO")}
+    print(f"{'PASS' if conta['FAIL'] + conta['SCADUTO'] == 0 else 'FAIL'}: {conta['PASS']}/{len(modelli)} PASS, "
+          f"{conta['FAIL']} FAIL, {conta['SCADUTO']} scaduti (confrontati fino al tempo raggiunto), "
+          f"{conta['LICENZA']} oltre il limite della licenza Dymola"
+          + (f", {conta['SIMULATO']} simulati senza confronto" if senza_confronto else "") + " (build/dymola/riepilogo.csv)")
+    return 1 if conta["FAIL"] + conta["SCADUTO"] else 0
 
 
 if __name__ == "__main__":

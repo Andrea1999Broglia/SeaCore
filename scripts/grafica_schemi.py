@@ -73,6 +73,10 @@ _LINEA = {
             ("aperto.y", "spillamentoPre.*"): [], ("aperto.y", "spillamentoDea.*"): [("y", -90), ("x", 45), ("y", -70)], ("bp2.*", "condensatore.ports"): [("y", -10), ("x", 155.4)],
             ("condensatore.heatPort", "mare.port"): [("x", 192)], ("ap.flange", "flange"): [], ("bp1.flange", "flange"): [], ("bp2.flange", "flange"): []},
     "zone": [(-120, 92, 150, 34, "", (246, 246, 246))]}
+# SteamTurbineStodola di ThermoPower: ingresso e uscita in alto
+_LINEA_TP = {**_LINEA, "via": {**_LINEA["via"], ("ap.*", "separatore.ports"): [("x", -43.8)], ("bp1.*", "crossover.*"): [("x", 68)], ("crossover.*", "bp2.*"): [("x", 84), ("y", 79.2)],
+                               ("bp2.*", "condensatore.ports"): [("x", 155.4)], ("separatore.ports_vapore", "bp1.*"): [("y", 77.6)],
+                               **{(f"{t}.shaft_b", "flange"): [] for t in ("ap", "bp1", "bp2")}}}
 
 _ALIMENTO = {
     "bordi": (-220, -200, 220, 200),
@@ -103,6 +107,18 @@ _NOCCIOLO = {
                   [(130, -172), (-140, -172), (-140, -169)]],
     "zone": [(-110, 185, 22, -55, "Neutronics", (232, 240, 255)), (30, 100, 175, -100, "Fuel and coolant", (255, 240, 230)), (-175, -48, -90, -185, "Rods and scram", (246, 246, 246))]}
 
+_NOCCIOLO_TP = {
+    "bordi": (-220, -200, 220, 200),
+    "posti": {"system": (-200, 180, 9, 9), "canale": (150, 0, 60, 20, 90), "combustibile": (60, -20, -26, 26), "potenza": (60, 50, 12, 12), "cinetica": (60, 115, -28, 28),
+              "riscaldamentoDiretto": (50, -100, 12, 12), "adattatoreDiretto": (100, -100, 14, 14, 90), "decadimento": (-10, 50, 15, 15), "samarioPromezio": (-65, 130, -15, 15),
+              "segnale_n": (-15, 130, -14, 9), "sorgente": (112, 117.8, -8, 8), "barre": (-140, -90, 17, 17), "protezioni": (-140, -150, 17, 17)},
+    "porte": {"port_a": (150, -200), "port_b": (150, 200), "z_cmd": (-230, -90), "scram_manuale": (-230, -150), "rho_esterna_pcm": (-230, 60), "P_termica": (230, 50),
+              "rho_Sm": (-115, 130, 180, 5), "rho_est": (-115, 60, 0, 5)},
+    "via": {("adattatoreDiretto.DHT_port", "canale.wall"): [("x", 125), ("y", 0)], ("combustibile.coolant", "canale.wall"): [("x", 115), ("y", 0)], ("canale.coolant", "cinetica.coolant"): [("x", 180), ("y", 89.8)],
+            ("protezioni.scram", "barre.scram"): [("x", -112), ("y", -118), ("x", -140)]},
+    "tratteggi": [[(6, 50), (46, 50)], [(-110, 130), (-100, 130), (-100, 95), (18, 95), (18, 100), (28, 100)], [(-110, 60), (-100, 60), (-100, 95)], [(-121, -90), (-100, -90), (-100, 60)],
+                  [(20, 50), (20, -100), (37, -100)], [(20, 70), (205, 70), (205, 50), (220, 50)], [(20, 50), (20, 70)], [(140, -172), (-140, -172), (-140, -169)]],
+    "zone": [(-110, 160, 98, 30, "Neutronics", (232, 240, 255)), (30, 22, 190, -125, "Fuel and coolant", (255, 240, 230)), (-175, -48, -90, -185, "Rods and scram", (246, 246, 246))]}
 
 _B100 = (-100, -100, 100, 100)
 _TUBI = {("port_alimento", "tubi.*"): [("y", -80), ("x", 30)], ("tubi.*", "port_vapore"): [("y", 80), ("x", 0)]}
@@ -120,6 +136,18 @@ SCHEMI = {
                                                 "via": {("emf.support", "statore.flange"): [("x", 45), ("y", -35)], ("emf.p", "perdite.p"): [("y", 40)]}},
     "SeaCore.Electrical.Components.EmergencyDiesel": {"bordi": _B100, "posti": {"motore": (-75, 0, 14, 14), "rotore": (-40, 0, 14, 14), "gen": (0, 0, 22, 22), "interruttore": (0, 60, 12, 12, 90)},
                                                       "via": {("gen.p", "interruttore.p"): [("x", 40), ("y", 35), ("x", 0)]}},
+}
+SCHEMI |= {
+    "SeaCoreTP.Primary.IntegralPrimary": {**_IPWR, "posti": {**_IPWR["posti"], "system": (-200, 200, 9, 9), "nave": (-170, 200, 9, 9)}},
+    "SeaCoreTP.Primary.LoopPrimary": {**_ANELLI, "posti": {**_ANELLI["posti"], "system": (-200, 200, 9, 9), "nave": (-170, 200, 9, 9)}},
+    "SeaCoreTP.Reactor.Core": _NOCCIOLO_TP,
+    "SeaCoreTP.Secondary.TurbineLine": {**_LINEA_TP, "posti": {**_LINEA["posti"], "system": (-200, -180, 9, 9)}},
+    "SeaCoreTP.Secondary.FeedwaterSystem": {**_ALIMENTO, "posti": {**_ALIMENTO["posti"], "system": (-200, 180, 9, 9)}},
+    "SeaCoreTP.SteamGenerator.HelicalSteamGenerator": {"bordi": _B100, "posti": {"system": (-85, 85, 8, 8), "adattatore": (-72, 0, 20, 10, 90), "parete": (-28, 0, 40, -26, 90), "tubi": (30, 0, 60, 22, 90)}, "via": _TUBI},
+    "SeaCoreTP.SteamGenerator.UTubeSteamGenerator": {
+        "bordi": _B100, "posti": {"adattatoreInt": (-76, 0, 18, 9, 90), "parete": (-45, 0, 32, 18, 90), "adattatoreEst": (-15, 0, 18, 9, -90), "secondario": (45, 10, 32, 42)},
+        "via": {("adattatoreEst.heatPorts", "secondario.heatPorts"): [("y", -55), ("x", 45)], ("port_alimento", "secondario.port_alimento"): [("y", -75), ("x", 6), ("y", 10)],
+                ("secondario.port_vapore", "port_vapore"): [("y", 75), ("x", 0)]}},
 }
 
 
@@ -161,6 +189,15 @@ SCHEMI |= {
                 ("pareteVasca.port_b", "vasca.port"): [("x", 88)]},
         "zone": [(42, 76, 99, 20, "", (215, 235, 255))], "tratteggi": [[(-9, -40), (47, -40)], [(-100, 0), (-85, 0), (-85, -40), (-74, -40)]]},
     "SeaCore.ThermalHydraulics.HeatExchanger": {"bordi": _B100, "posti": {"lato1": (0, 60, 45, -20), "parete": (0, 0, 45, 22), "lato2": (0, -60, -45, 20)}, "via": {}},
+}
+_TUBO_NAVE = {"bordi": _B100, "posti": {"system": (-85, 85, 8, 8), "testaIngresso": (-60, 0, 15, 15), "tubo": (0, 0, 32, 32), "testaUscita": (60, 0, 15, 15)}, "via": {},
+              "testi": [(-98, -40, 98, -53, "ThermoPower pipe unchanged, with H = 0"), (-98, -57, 98, -70, "static head of g_eff(r) in series (TP-D-08)")]}
+SCHEMI |= {
+    **{f"SeaCoreTP.ThermalHydraulics.{n}": _TUBO_NAVE for n in ("ShipFlow1DFV", "ShipFlow1DFV2ph", "ShipFlow1DFEM")},
+    "SeaCoreTP.ThermalHydraulics.ShipHeader": {
+        "bordi": _B100, "posti": {"testa": (0, -55, 15, 15, 90), "collettore": (0, 20, 32, 32)},
+        "via": {("testa.flangeB", "collettore.inlet"): [("y", -25), ("x", -50), ("y", 20)], ("testa.flangeB", "collettore.outlet"): [("y", -25), ("x", 50), ("y", 20)]},
+        "testi": [(-98, 82, 98, 69, "ThermoPower header unchanged, with H = 0")]},
 }
 
 # ---------------------------------------------------------------- componenti elementari: classe -> (titolo, equazioni)
@@ -235,6 +272,12 @@ FOGLI = {
         "turbine trip = scram + delay", "emergency = turbine trip or low frequency", "diesel start = emergency"]),
     "SeaCore.Controls.BatteryManagement": ("Load levelling", [
         "P_TG follows the load with a limited rate", "P_ref = measured load - P_TG", "anti-windup on the power really delivered"]),
+}
+FOGLI |= {
+    "SeaCoreTP.ThermalHydraulics.StaticHead": ("Massless element", ["p_A - p_B = dp", "flow and enthalpy pass unchanged"]),
+    "SeaCoreTP.Interfaces.HeatPortsDHTVolumes": ("MSL heat ports to a ThermoPower terminal", ["T_i equal, Q_i + Q_port,i = 0", "one port per volume"]),
+    "SeaCoreTP.Reactor.Components.FuelPower": ("Between TANDEM kinetics and TANDEM fuel", [
+        "P_fission from the kinetics", "fuel power from outside (decay heat included)", "Doppler temperature from the fuel to the kinetics"]),
 }
 _P = (150, 470)     # bordi del riquadro delle equazioni
 for _k, (_t, _e) in FOGLI.items():

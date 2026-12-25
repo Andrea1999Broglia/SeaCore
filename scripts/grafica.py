@@ -9,6 +9,7 @@ Uso:
     python3 scripts/grafica.py --rifai [Classe ...]   # riscrive dalla tabella (sovrascrive le modifiche fatte in OMEdit)
     python3 scripts/grafica.py --controlla   # PASS se ogni classe della tabella ha icona e porte posizionate
 """
+# La nave SeaCoreTP e' generata da tp_nave_ipwr.py, che copia la grafica dalla nave SeaCore con togli() e trasferisci().
 import os
 import re
 import sys
@@ -457,6 +458,24 @@ CLASSI: dict[str, tuple[list, dict]] = {
     "SeaCore.Controls.SGLevelController": (blocco("SG level"), {"livello": ing(-110, 50), "portata_vapore": ing(-110, -50), "portata_alimento": usc(110, 0)}),
     "SeaCore.Controls.RodWithdrawalBlock": (blocco("Rod block"), {"z_cmd_in": ing(-110, 0), "n": ing(-40, 110), "z": ing(40, 110), "z_cmd": usc(110, 0)}),
     "SeaCore.Controls.PressureController": (blocco("PRZ p"), {"p": ing(-110, 0), "Q_riscaldatori": usc(110, 50), "apertura_spray": usc(110, -50)}),
+    # SeaCoreTP
+    "SeaCoreTP.ThermalHydraulics.ShipFlow1DFV": (TUBO, {"infl": fl(-100, 0), "outfl": fl(100, 0), "wall": (0, 50, 40, 10, 0, "dht")}),
+    "SeaCoreTP.ThermalHydraulics.ShipFlow1DFV2ph": ([*TUBO, *[ell(x, y, x + 12, y - 12, BIANCO, BIANCO) for x, y in ((-70, 30), (-30, 34), (15, 30), (40, -14), (65, 32), (-45, -14))]],
+                                                    {"infl": fl(-100, 0), "outfl": fl(100, 0), "wall": (0, 50, 40, 10, 0, "dht")}),
+    "SeaCoreTP.ThermalHydraulics.ShipFlow1DFEM": (TUBO, {"infl": fl(-100, 0), "outfl": fl(100, 0), "wall": (0, 50, 40, 10, 0, "dht")}),
+    "SeaCoreTP.Interfaces.HeatPortsDHTNodes": ([ret(-100, 40, 100, -40, NERO, (255, 235, 215)), txt(-90, 25, 90, -25, "MSL / TP"), txt(-150, -70, 150, -110, "%name", BLU)], {"heatPorts": q(0, 50), "DHT_port": (0, -50, 40, 10, 0, "dht")}),
+    "SeaCoreTP.ThermalHydraulics.ShipHeader": ([ell(-90, 90, 90, -90, NERO, ACQUA, "Sphere"), txt(-40, 30, 40, -30, "TP", BIANCO), NOME_SOPRA], {"ports": (0, -100, 40, 10, 0, "fl")}),
+    "SeaCoreTP.ThermalHydraulics.StaticHead": ([ret(-100, 30, 100, -30, NERO, (225, 238, 255)), txt(-60, 22, 60, -22, "ρ g H"), NOME_SOTTO], {"flangeA": fl(-100, 0), "flangeB": fl(100, 0), "dp": ing(0, 60)}),
+    "SeaCoreTP.Interfaces.HeatPortsDHTVolumes": ([ret(-100, 40, 100, -40, NERO, (255, 235, 215)), txt(-90, 25, 90, -25, "MSL / TP"), txt(-150, -70, 150, -110, "%name", BLU)], {"heatPorts": q(0, 50), "DHT_port": (0, -50, 40, 10, 0, "dht")}),
+    "SeaCoreTP.Reactor.Core": ([*VASO, *[ret(x, 40, x + 8, -60, CALDO, CALDO) for x in (-38, -21, -4, 13, 30)], *[lin([(x, 85), (x, 20)], NERO, 1.5) for x in (-25.5, 8.5)], NOME_SOTTO],
+                               {"port_a": fl(0, -100), "port_b": fl(0, 100), "z_cmd": ing(-110, 60), "scram_manuale": ing(-110, -20, "b"), "rho_esterna_pcm": ing(-110, 20), "P_termica": usc(110, 0)}),
+    "SeaCoreTP.Reactor.Components.FuelPower": (blocco("P fuel"), {"cinetica": (0, 100, 10, 10, 0, "r"), "combustibile": (0, -100, 10, 10, 0, "r"), "P_combustibile": ing(-110, 0), "P_fissione": usc(110, 0)}),
+    "SeaCoreTP.Reactor.Components.CoolantChannel": (TUBO, {"coolant": (60, -50, 10, 10, 0, "r")}),
+    "SeaCoreTP.Primary.IntegralPrimary": ([*ICONA_PRIMARIO, NOME_SOTTO], PORTE_PRIMARIO),
+    "SeaCoreTP.Primary.LoopPrimary": ([*ICONA_ANELLI, NOME_SOTTO], PORTE_PRIMARIO),
+    "SeaCoreTP.SteamGenerator.UTubeSteamGenerator": ([*ICONA_UTSG, NOME_SOTTO], PORTE_OT),
+    "SeaCoreTP.Secondary.TurbineLine": (ICONA_LINEA, PORTE_LINEA),
+    "SeaCoreTP.Secondary.FeedwaterSystem": (ICONA_ALIMENTO, PORTE_ALIMENTO),
 }
 
 # ---------------------------------------------------------------- schema delle navi: istanza -> (x, y, semilato x, semilato y); semilati negativi = specchiata
@@ -471,6 +490,15 @@ MSL = {"Inertia": {"flange_a": rot(-100, 0), "flange_b": rot(100, 0)}, "Ground":
        "Mass": {"flange_a": (-100, 0, 10, 10, 0, "tra"), "flange_b": (100, 0, 10, 10, 0, "tra")}, "Force": {"flange": (100, 0, 10, 10, 0, "tra")},
        "Feedback": {"u1": ing(-80, 0), "u2": ing(0, -80), "y": usc(90, 0)}, "TransferFunction": {"u": ing(-120, 0), "y": usc(110, 0)},
        "Torque": {"flange": rot(100, 0)}, "IdealClosingSwitch": {"p": el(-100, 0), "n": el(100, 0)}}
+_valvola = {"inlet": fl(-100, 0), "outlet": fl(100, 0), "theta": ing(0, 80)}
+MSL |= {"PressDrop": {"inlet": fl(-100, 0), "outlet": fl(100, 0)}, "ValveLiq": _valvola, "ValveVap": _valvola,
+        "SteamTurbineStodola": {"inlet": fl(-80, 80), "outlet": fl(80, 80), "shaft_a": rot(-66, 0), "shaft_b": rot(64, 0)},
+        "MetalTubeFV": {"int": (0, 30, 40, 10, 0, "dht"), "ext": (0, -31, 40, 11, 0, "dht")},
+        "NeutronicKinetics": {"CRin": ing(-90, 70), "coolant": (-90, -90, 10, 10, 0, "r"), "fuel": (0, -90, 10, 10, 0, "r"), "S_ext": ing(-90, 10)},
+        "CoolantChannel": {"infl": fl(-100, 0), "outfl": fl(100, 0), "wall": (0, 50, 40, 10, 0, "dht"), "coolant": (60, -50, 10, 10, 0, "r")}, "FuelPower": CLASSI["SeaCoreTP.Reactor.Components.FuelPower"][1]}
+MSL |= {"StaticHead": {"flangeA": fl(-100, 0), "flangeB": fl(100, 0)}, "Header": {"inlet": fl(-101, 0), "outlet": fl(100, 0)},
+        **{k: {"infl": fl(-100, 0), "outfl": fl(100, 0), "wall": (0, 50, 40, 10, 0, "dht")} for k in ("Flow1DFV", "Flow1DFV2ph", "Flow1DFEM")}}
+MSL["BaseClasses.Fuel"] = {"coolant": (-119, 0, 7, 50, 0, "dht"), "fission": (0, 118, 10, 10, 0, "r")}
 BUS, MASSA = -60, -130      # quote del quadro e del ritorno comune nello schema
 POSTI_COMUNI = {
     "system": (-535, 230, 12, 12), "nave": (-495, 230, 16, 16), "primario": (-300, 10, 50, 60), "gv": (-150, 0, 35, 50),

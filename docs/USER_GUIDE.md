@@ -4,6 +4,9 @@
 reactor core to the propeller and the electrical loads: neutronics, thermal-hydraulics, two-phase flow, steam cycle,
 ship grid, propulsion and controls. It depends on the **Modelica Standard Library (MSL) 4.0.0 only**.
 
+A second package, **`SeaCoreTP`**, has the same plants and scenarios built on ThermoPower 3.2 and TANDEM v1.1. This guide
+describes `SeaCore`; what changes with `SeaCoreTP` is in [`docs/SEACORETP.md`](SEACORETP.md).
+
 It contains two complete turbo-electric ships built from the same components:
 
 * **`Plant.IPWRShip`** — an integral PWR (iPWR): core, chimney, two helical once-through steam-generator modules,
@@ -255,8 +258,7 @@ scenarios: `Plant.Examples.ContainerShip.CrashStopBatteryIPWR` and `CrashStopBat
 
 All these switches are off in the standard scenarios; the crash-stop variants with them on are
 `Plant.Examples.ContainerShip.CrashStopBatteryIPWR`, `CrashStopBattery`, `CrashStopAntiWindupIPWR` and
-`CrashStopMismatchIPWR`, checked by `scripts/test_crash_stop_cases.py` (run them in parallel with
-`build/casi_crash/lancia.sh`, then `SIM_RIUSA=1`).
+`CrashStopMismatchIPWR`.
 
 ---
 
@@ -330,6 +332,7 @@ the components), `notebooks/softwarex.ipynb` (figures and checks of the Software
 | `docs/COMPONENT_REFERENCE.md` | every class of the library: connectors, main parameters, states and governing equations |
 | `docs/ASSUMPTIONS.md` | every assumption (`A-*`) with its type, the results that depend on it and its source; index of all parameters |
 | `docs/REFERENCES.md` | the literature cited by the code and the documents (`REF-*`) |
+| `docs/SEACORETP.md` | the ThermoPower and TANDEM variant: installation, contents, choices, assumptions, limitations, verification |
 | `docs/LIMITATIONS.md` | results that contradict a test, physics or the design intent but follow from a declared assumption, with the options and the decision |
 
 ---
@@ -341,9 +344,10 @@ the components), `notebooks/softwarex.ipynb` (figures and checks of the Software
 * **Zero flow.** In closed or stagnant branches use `m_flow_small` of about 0.1·`m_flow_nom`, otherwise DASSL may
   stall; avoid `momentoDinamico=true` unless needed (acoustic modes make the simulation very slow).
 * **Reactivity** is dimensionless (`unit="1"`); pcm and dollars only in comments and plots.
-* **Graphics.** The library has no graphical layout (`Placement`, `Icon`, `Diagram`); models are written as text.
-* **External libraries.** None is used; adding ThermoPower, ClaRa, ThermoSysPro or others would change `uses(...)` and
-  the portability.
+* **Graphics.** Icons, ports and diagrams are generated from the tables of `scripts/grafica.py` and
+  `scripts/grafica_schemi.py`; the models open in OMEdit and Dymola.
+* **External libraries.** `SeaCore` uses none. `SeaCoreTP` needs ThermoPower and TANDEM, which `scripts/tandem.py`
+  downloads.
 
 ## 9. Citing and licence
 

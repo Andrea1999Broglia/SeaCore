@@ -86,8 +86,10 @@ model HelicalSteamGeneratorQS
     quality around 0 and 1: with a jump the heat of the sub-node changed abruptly when a boundary crossed the node)";
   Real ntu[N](each unit="1") "Number of transfer units of the sub-node";
   SI.HeatFlowRate Q_sub[N] "Heat of the sub-node (effectiveness 1 - exp(-NTU): the fluid does not exceed the wall temperature)";
-  SI.HeatFlowRate Q_eff[N] = {m_reg*(h[j + 1] - h[j]) for j in 1:N}
-    "Heat actually received by the fluid (equal to Q_sub except for the limit at the wall temperature): it goes to the wall";
+  SI.HeatFlowRate Q_eff[N] = {m_flow*(h[j + 1] - h[j]) for j in 1:N}
+    "Heat actually carried away by the fluid, taken from the wall: with the true flow, not with m_reg. With m_reg (until
+    2026-12-15) the wall gave heat to a fictitious flow of 1 % of the nominal one also at zero flow: up to 0.9 MW per
+    isolated module, lost from the primary (L-13). The regularised flow stays only in the march along the tube";
   SI.SpecificEnthalpy dh_lim[N] "Distance of the inlet enthalpy of the sub-node from the enthalpy at the wall temperature";
   Medium.SpecificEnthalpy h_parete[N]
     "Approximate enthalpy of the fluid at the wall temperature (limit of the march at low flow)";

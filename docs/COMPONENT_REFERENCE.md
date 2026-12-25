@@ -1512,5 +1512,5 @@ Each scenario contains the ship (`impianto`, with `dn = Propulsion.Data.Containe
 | `Blackout` | trip of both TGs without scram: diesel, reactor at power on the bypass |
 | `CrashStopBattery`, `CrashStopBatteryIPWR`, `CrashStopAntiWindupIPWR`, `CrashStopMismatchIPWR` | crash stop with the options: battery on the switchboard, anti-windup and mismatch channel of the rods |
 
-Tests: `test_loop_pwr_ship.py`, `test_scenarios.py`, `test_scenarios_ipwr.py`, `test_crash_stop_cases.py`
+Tests: `test_loop_pwr_ship.py`, `test_scenarios.py`, `test_scenarios_ipwr.py`
 (`--nave`, default `portacontainer`).

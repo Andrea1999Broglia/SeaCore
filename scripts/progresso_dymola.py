@@ -82,19 +82,33 @@ def simulazioni(cartelle, n_dymosim, n_dymola):
     for base in cartelle:
         if not base.is_dir():
             continue
-        for d in [base] + sorted(p for p in base.iterdir() if p.is_dir()):
-            dsin, fine = d / "dsin.txt", d / "dsfinal.txt"
-            finito = (d / "log.txt").exists() or (fine.exists() and dsin.exists()
-                                                   and fine.stat().st_mtime >= dsin.stat().st_mtime)
-            if finito:
+        try:
+            cartelle_modello = sorted(p for p in base.iterdir() if p.is_dir())
+        except OSError:
+            continue
+        for d in [base] + cartelle_modello:
+            # test_dymola.py removes and recreates the folder of each model and Dymola rewrites dsin.txt and the .mat:
+            # a file can disappear between exists() and stat(), the folder is then skipped until the next update
+            try:
+                stato = cartella_in_corso(d, n_dymosim, n_dymola)
+            except OSError:
                 continue
-            nome = d.name if d != base else f"{base.name}/"
-            mats = sorted(d.glob("*.mat"), key=lambda p: p.stat().st_mtime)
-            if n_dymosim and dsin.exists() and mats:
-                out[nome] = ("simula", time.time() - dsin.stat().st_mtime, mats[-1], dsin)
-            elif n_dymola and (d / "script.mos").exists() and not dsin.exists():
-                out[nome] = ("traduce", time.time() - (d / "script.mos").stat().st_mtime, None, None)
+            if stato:
+                out[d.name if d != base else f"{base.name}/"] = stato
     return out
+
+
+def cartella_in_corso(d, n_dymosim, n_dymola):
+    """(stato, secondi dall'avvio, .mat, dsin.txt) for a working folder with a run in progress, else None."""
+    dsin, fine = d / "dsin.txt", d / "dsfinal.txt"
+    if (d / "log.txt").exists() or (fine.exists() and dsin.exists() and fine.stat().st_mtime >= dsin.stat().st_mtime):
+        return None
+    mats = sorted(((p.stat().st_mtime, p) for p in d.glob("*.mat")), key=lambda x: x[0])
+    if n_dymosim and dsin.exists() and mats:
+        return "simula", time.time() - dsin.stat().st_mtime, mats[-1][1], dsin
+    if n_dymola and (d / "script.mos").exists() and not dsin.exists():
+        return "traduce", time.time() - (d / "script.mos").stat().st_mtime, None, None
+    return None
 
 
 def durata(s: float) -> str:
@@ -130,36 +144,12 @@ def main() -> int:
         time.sleep(a.campione)
     righe_prec = 0
     while True:
-        adesso = time.monotonic()
-        larghezza = shutil.get_terminal_size((120, 20)).columns
-        n_sim, n_dym = attivi("dymosim.exe"), attivi("Dymola.exe")
-        sim = simulazioni(cartelle, n_sim, n_dym)
-        w = max((len(m) for m in sim), default=0)
-        out = [time.strftime("%H:%M:%S") + f"  Dymola attivi: {n_dym}, simulazioni (dymosim) in corso: {n_sim}"]
-        for m in sorted(sim):
-            stato, sec, mat, dsin = sim[m]
-            if stato == "traduce":
-                out.append(f"{m:<{w}}  (traduzione e compilazione, da {durata(sec)})")
-                continue
-            t, tf = tempo_simulato(mat), stop_time(dsin)
-            if t is None or not tf:
-                out.append(f"{m:<{w}}  (inizializzazione)")
-                continue
-            h = storia.setdefault(m, deque())
-            h.append((adesso, t))
-            while len(h) > 2 and adesso - h[0][0] > FINESTRA:
-                h.popleft()
-            (t0r, t0s) = h[0]
-            if adesso - t0r > 30 or (a.una_volta and adesso - t0r > 0):
-                vel = max(0.0, t - t0s) / (adesso - t0r)
-            else:
-                vel = t / sec if sec > 0 else 0.0
-            eta = time.strftime("%H:%M", time.localtime(time.time() + (tf - t) / vel)) + \
-                f" (tra {durata((tf - t) / vel)})" if vel > 0 else "?"
-            out.append(riga(f"{m:<{w}}", t, tf, vel, eta, larghezza))
-        for m in list(storia):
-            if m not in sim:
-                del storia[m]
+        try:
+            out = aggiornamento(cartelle, storia, a.una_volta)
+        except Exception as e:  # a transient failure (WSL interop, a file being rewritten) must not stop the monitor
+            if a.una_volta:
+                raise
+            out = [time.strftime("%H:%M:%S") + f"  aggiornamento non riuscito ({type(e).__name__}: {e}), riprovo"]
         if a.una_volta:
             print("\n".join(out))
             return 0
@@ -172,6 +162,42 @@ def main() -> int:
             time.sleep(a.ogni)
         except KeyboardInterrupt:
             return 0
+
+
+def aggiornamento(cartelle, storia, una_volta):
+    """Lines of one update; storia keeps the (time, simulated time) samples of each run for the speed."""
+    adesso = time.monotonic()
+    larghezza = shutil.get_terminal_size((120, 20)).columns
+    n_sim, n_dym = attivi("dymosim.exe"), attivi("Dymola.exe")
+    sim = simulazioni(cartelle, n_sim, n_dym)
+    w = max((len(m) for m in sim), default=0)
+    out = [time.strftime("%H:%M:%S") + f"  Dymola attivi: {n_dym}, simulazioni (dymosim) in corso: {n_sim}"]
+    for m in sorted(sim):
+        stato, sec, mat, dsin = sim[m]
+        if stato == "traduce":
+            out.append(f"{m:<{w}}  (traduzione e compilazione, da {durata(sec)})")
+            continue
+        t, tf = tempo_simulato(mat), stop_time(dsin)
+        if t is None or not tf:
+            out.append(f"{m:<{w}}  (inizializzazione)")
+            continue
+        h = storia.setdefault(m, deque())
+        h.append((adesso, t))
+        while len(h) > 2 and adesso - h[0][0] > FINESTRA:
+            h.popleft()
+        (t0r, t0s) = h[0]
+        if adesso - t0r > 30 or (una_volta and adesso - t0r > 0):
+            vel = max(0.0, t - t0s) / (adesso - t0r)
+        else:
+            vel = t / sec if sec > 0 else 0.0
+        resto = (tf - t) / vel if vel > 0 else float("inf")
+        eta = (time.strftime("%H:%M", time.localtime(time.time() + resto)) + f" (tra {durata(resto)})"
+               if resto < 365*86400 else "?")
+        out.append(riga(f"{m:<{w}}", t, tf, vel, eta, larghezza))
+    for m in list(storia):
+        if m not in sim:
+            del storia[m]
+    return out
 
 
 if __name__ == "__main__":

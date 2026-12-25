@@ -31,6 +31,11 @@ EXTRA: list[str] = []           # classi con l'icona ereditata
 # immagine, filtro dell'albero, albero da espandere, riga da aprire (posizioni della finestra 2300 x 1300)
 SCHERMATE = [("IconsSeaCore", "IconsSeaCore", False, 126), ("LoopPWRShip", "Plant.LoopPWRShip", True, 174),
              ("IPWRShip", "Plant.IPWRShip", True, 174)]
+# SeaCoreTP, con ThermoPower e TANDEM
+LIBRERIE["SeaCoreTP"] = 6
+ESTERNE += [ROOT / "build/tandem" / f for f in ("SupportingLibraries/ThermoPower/package.mo", "TANDEM/package.mo")]
+EXTRA += ["SeaCoreTP.SteamGenerator.HelicalSteamGenerator", "SeaCoreTP.SteamGenerator.HelicalSteamGeneratorSC"]
+SCHERMATE = [("IconsSeaCoreTP", "IconsSeaCoreTP", False, 126), ("SeaCoreTP_IPWRShip", "Plant.IPWRShip", True, 294), *SCHERMATE]
 
 
 def tavole() -> None:

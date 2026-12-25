@@ -45,7 +45,7 @@ def nave_da_argv(argv: list[str]) -> tuple[str, dict, list[str]]:
 
 
 def riusabile(model: str) -> bool:
-    """True se build/ contiene una simulazione riuscita di model, partita dopo l'ultima modifica di src/."""
+    """True se build/ contiene una simulazione riuscita di model, partita dopo l'ultima modifica dei suoi package in src/."""
     csv, log, mos = (ROOT / "build" / f"{model}_res.csv", ROOT / "build" / f"run_{model}.log",
                      ROOT / "build" / f"run_{model}.mos")
     if not (csv.exists() and log.exists() and mos.exists()):
@@ -55,8 +55,14 @@ def riusabile(model: str) -> bool:
         return False
     # il run deve essere partito (.mos scritto da run.sh prima di compilare) dopo l'ultima modifica di src/: un run lungo
     # partito prima di una modifica e finito dopo ha il CSV più recente di src/, ma è compilato dal codice vecchio
-    ultimo_src = max(p.stat().st_mtime for p in (ROOT / "src").rglob("*") if p.is_file())
+    ultimo_src = max(p.stat().st_mtime for d in pacchetti_src(model) for p in d.rglob("*") if p.is_file())
     return mos.stat().st_mtime > ultimo_src
+
+
+def pacchetti_src(model: str) -> list[Path]:
+    """Cartelle di src/ da cui dipende il modello: il suo package e, per SeaCoreTP, anche SeaCore."""
+    pkg = model.split(".")[0]
+    return [ROOT / "src" / pkg] + ([ROOT / "src" / "SeaCore"] if pkg == "SeaCoreTP" else [])
 
 
 def run_model(model: str, stop_time: float | None = None) -> pd.DataFrame:

@@ -72,14 +72,12 @@ import numpy as np
 import pandas as pd
 
 from sim import Verifiche
+from tandem import TD, TD_COMMIT, prepara_tandem  # clone di TANDEM in build/tandem/ (anche per SeaCoreTP)
 from test_neutronics import cinetica_esatta
 
 ROOT = Path(__file__).resolve().parent.parent
 BANCHI = ROOT / "scripts" / "confronto_tandem"
 OUT = ROOT / "build" / "confronto_tandem"
-TD = ROOT / "build" / "tandem"
-TD_URL = "https://gitlab.pam-retd.fr/tandem/tandem.git"
-TD_COMMIT = "dc0fae77dca38d45265b3d7dcc3244e9bde1d898"  # release v1.1, 2025-04-01
 MODELLI = {"td": ["Kinetics", "Xenon", "Core", "NSSS"],
            "sc": ["Kinetics", "Xenon", "Core", "CoreDiff", "CoreDiffPellet", "NSSS", "NSSSCounterflow", "NSSSCal"]}
 GRIGLIA = {"td": ["NSSS40"], "sc": ["NSSS40"]}  # 40 volumes per SG side: hours (TANDEM about 0.5 h, SeaCore up to 3 h)
@@ -93,12 +91,6 @@ GRUPPI = {
     8: (np.array([0.0297, 0.144, 0.0847, 0.1892, 0.3204, 0.1078, 0.0901, 0.0341]),
         np.array([0.0125, 0.0283, 0.0425, 0.133, 0.2925, 0.6665, 1.6348, 3.5546]), 717.962e-5, 15.6672e-6),
 }
-
-
-def prepara_tandem() -> None:
-    if not (TD / "TANDEM" / "package.mo").exists():
-        subprocess.run(["git", "clone", "--no-checkout", TD_URL, str(TD)], check=True)
-    subprocess.run(["git", "-C", str(TD), "checkout", "-q", TD_COMMIT], check=True)
 
 
 def simula(lato: str, griglia: bool = False) -> subprocess.Popen:
