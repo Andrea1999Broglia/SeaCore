@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use SeaCore, please cite the archived release of the version you used."
+type: software
+title: "SeaCore: a Modelica library for the energy chain of nuclear-powered ships"
+version: 1.1.0
+authors:
+  - family-names: Broglia
+    given-names: Andrea
+    affiliation: "Politecnico di Milano, Dipartimento di Energia"
+    orcid: "https://orcid.org/0009-0003-5091-3537"
+license: BSD-3-Clause
+repository-code: "https://github.com/Andrea1999Broglia/SeaCore"
+keywords:
+  - Modelica
+  - marine nuclear propulsion
+  - integral PWR
+  - once-through steam generator
+  - ship motion
+  - verification

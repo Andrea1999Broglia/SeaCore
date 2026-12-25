@@ -102,6 +102,10 @@ GRUPPI = {
         for m in ("LoopPrimarySteamFlowControl", "LoopPrimarySteamFlowControlSavannah",
                   "LoopPrimarySteamFlowControlSavannahNoXe")
     },
+    # lo stesso scram con la variante SeaCoreTP (Fig. 3 di SX): gruppo a parte perché il nome corto è lo stesso
+    "softwarex_tp": {
+        "SeaCoreTP.Plant.Examples.ContainerShip.ScramIPWR": _IMPIANTO_IPWR + _PORTACONTAINER,
+    },
 }
 # Gruppi i cui dati sono tabelle prodotte da uno script (che fa le sue simulazioni): script, tabella prodotta
 GRUPPI_SCRIPT = {}
